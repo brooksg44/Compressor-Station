@@ -1,0 +1,89 @@
+FUNCTION_BLOCK AntiSurge
+(* UIC: anti-surge control for one centrifugal compressor. Gas_Pipeline_Control_Processes.md section 2.5.
+
+   The operating point is where the compressor sits on its map: head from the pressure ratio, and flow from
+   the flow element at the compressor suction. The surge line is the least flow the compressor can hold at
+   that head. For this machine's map:
+       head          hn  = (Pd/Ps - 1) / (RMAX - 1)                (absolute pressures)
+       surge flow    Qsl = KSL x sqrt(hn) x Ps/PREF                (MMSCFD at standard conditions)
+       margin        M   = (Q / Qsl - 1) x 100 %                   0 % is on the surge line
+   A PI controller holds the margin at the control line (ControlMargin, 10 %) by opening the recycle valve,
+   which sends gas from the discharge back to the suction so the compressor sees more flow. If the margin
+   still drops below the recovery line (RecoveryMargin), the valve steps fully open for 3 s, faster than PI
+   can move it. While Force is TRUE (the unit is not loaded) the valve stays fully open.
+   CapacityPos is the station's capacity recycle (control.fbd's split range): the valve opens to the larger
+   of the two. *)
+VAR_INPUT
+    Enable : BOOL;           (* AUTO; FALSE puts the valve at ManualPos *)
+    Force : BOOL;            (* hold the valve fully open *)
+    Flow : REAL;             (* MMSCFD, the compressor's own flow element *)
+    Ps : REAL;               (* psig, compressor suction *)
+    Pd : REAL;               (* psig, compressor discharge *)
+    ManualPos : REAL;        (* % open in MANUAL *)
+    CapacityPos : REAL;      (* % open, the station's capacity recycle *)
+    Kp : REAL;
+    Ki : REAL;
+    ControlMargin : REAL;    (* % *)
+    RecoveryMargin : REAL;   (* % *)
+    DT : REAL;               (* s *)
+END_VAR
+VAR_OUTPUT
+    Out : REAL;              (* % open *)
+    Margin : REAL;           (* % *)
+    SurgeAlarm : BOOL;       (* loaded and left of the surge line *)
+    Recovering : BOOL;       (* the recovery step is holding the valve open *)
+END_VAR
+VAR CONSTANT
+    ATM : REAL := 14.7;      (* psi *)
+    RMAX_1 : REAL := 0.8;    (* the map's shut-off pressure ratio, less one *)
+    KSL : REAL := 168.0;     (* surge-line flow coefficient, MMSCFD *)
+    PREF : REAL := 615.0;    (* map reference suction pressure, psia *)
+    MIN_HEAD : REAL := 0.001;
+    MIN_FLOW : REAL := 1.0;
+    ONE : REAL := 1.0;
+    PERCENT : REAL := 100.0;
+    MARGIN_LO : REAL := -50.0;
+    MARGIN_HI : REAL := 200.0;
+    SURGE_LINE : REAL := 0.0;
+    FULL_OPEN : REAL := 100.0;
+    CLOSED : REAL := 0.0;
+    UNDER_SHUT : REAL := -5.0;   (* the PI may go a little below shut, so a stalled integral still reads closed *)
+    PV_LO : REAL := -20.0;   (* the band the PI sees: far from the control line it needs no more error *)
+    PV_HI : REAL := 40.0;
+END_VAR
+FBD
+  NETWORK 'Operating point: head and surge-line flow'
+  psAbs = ADD(Ps, ATM)
+  pdAbs = ADD(Pd, ATM)
+  ratio = DIV(pdAbs, MAX(psAbs, ONE))
+  head = DIV(SUB(ratio, ONE), RMAX_1)
+  headPos = MAX(head, MIN_HEAD)
+  slFlow = MUL(KSL, SQRT(headPos))
+  density = DIV(psAbs, PREF)
+  surgeFlow = MUL(slFlow, density)
+
+  NETWORK 'Surge margin'
+  flowRatio = DIV(Flow, MAX(surgeFlow, MIN_FLOW))
+  marginRaw = MUL(SUB(flowRatio, ONE), PERCENT)
+  Margin := LIMIT(MARGIN_LO, marginRaw, MARGIN_HI)
+
+  NETWORK 'Surge recovery: past the recovery line, step the valve open for 3 s'
+  belowRecovery = AND(NOT Force, LT(Margin, RecoveryMargin))
+  recover : TOF(IN := belowRecovery, PT := T#3S)
+  Recovering := recover.Q
+  SurgeAlarm := AND(NOT Force, LT(Margin, SURGE_LINE))
+  forced = OR(Force, recover.Q)
+
+  NETWORK 'UIC: PI on the margin'
+  // reverse acting: margin below the control line opens the valve. Off AUTO, or forced, the PID tracks
+  // CV_MAN, so the return to AUTO is bumpless
+  valveManual = SEL(forced, ManualPos, FULL_OPEN)
+  uicAuto = AND(Enable, NOT forced)
+  // the PI sees the margin clipped to a band around the control line. The PID builtin integrates only when the
+  // step keeps its output inside the limits, so a huge error (margin 200 %) would park the valve a few % open
+  uicPV = LIMIT(PV_LO, Margin, PV_HI)
+  uic : PID(AUTO := uicAuto, PV := uicPV, SP := ControlMargin, KP := Kp, KI := Ki,
+            CV_MAN := valveManual, CV_MIN := UNDER_SHUT, CV_MAX := FULL_OPEN, DIRECT := FALSE, DT := DT)
+  Out := MAX(MAX(uic.CV, CLOSED), CapacityPos)
+END_FBD
+END_FUNCTION_BLOCK

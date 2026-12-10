@@ -1,0 +1,15 @@
+{
+  "version": 7,
+  "name": "Compressor Station (Nautilus)",
+  "packages": [
+    "parts/user.compressor-station",
+    "parts/oip.shape",
+    "parts/oip.push-button",
+    "parts/oip.stack-light",
+    "parts/user.pilot-light",
+    "parts/user.digital-display",
+    "parts/user.selector-switch",
+    "parts/user.step-display"
+  ],
+  "scene": "scene.json"
+}

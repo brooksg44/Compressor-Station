@@ -1,0 +1,125 @@
+address,modbus table,modbus address,direction,nautilus tag,type,scale,unit,part,parameter,description
+%IX0.0,discrete,0,PLC reads,ZSO101_SV,BOOL,,,station,svOpen,SV-101 open limit
+%IX0.1,discrete,1,PLC reads,ZSC101_SV,BOOL,,,station,svClosed,SV-101 closed limit
+%IX0.2,discrete,2,PLC reads,ZSO102_DV,BOOL,,,station,dvOpen,DV-102 open limit
+%IX0.3,discrete,3,PLC reads,ZSC102_DV,BOOL,,,station,dvClosed,DV-102 closed limit
+%IX0.4,discrete,4,PLC reads,ZSO103_BV,BOOL,,,station,bvOpen,BV-103 bypass open limit
+%IX0.5,discrete,5,PLC reads,ZSC103_BV,BOOL,,,station,bvClosed,BV-103 bypass closed limit
+%IX0.6,discrete,6,PLC reads,ZSC104_BDV,BOOL,,,station,bdvClosed,BDV-104 blowdown closed limit
+%IX0.7,discrete,7,PLC reads,LSHH110,BOOL,,,station,lshh,LSHH-110 scrubber high-high level (TRUE = high-high)
+%IX1.0,discrete,8,PLC reads,ZSO105_PSV,BOOL,,,station,psvOpen,PSV-105 lifting (position switch)
+%IX2.0,discrete,16,PLC reads,U1_ZSO_USV,BOOL,,,station,u1UsvOpen,Unit 1 suction valve open limit
+%IX2.1,discrete,17,PLC reads,U1_ZSC_USV,BOOL,,,station,u1UsvClosed,Unit 1 suction valve closed limit
+%IX2.2,discrete,18,PLC reads,U1_ZSO_UDV,BOOL,,,station,u1UdvOpen,Unit 1 discharge valve open limit
+%IX2.3,discrete,19,PLC reads,U1_ZSC_UDV,BOOL,,,station,u1UdvClosed,Unit 1 discharge valve closed limit
+%IX2.4,discrete,20,PLC reads,U1_ZSC_Vent,BOOL,,,station,u1VentClosed,Unit 1 case vent closed limit
+%IX2.5,discrete,21,PLC reads,U1_BE_Flame,BOOL,,,station,u1Flame,Unit 1 flame detector
+%IX3.0,discrete,24,PLC reads,U2_ZSO_USV,BOOL,,,station,u2UsvOpen,Unit 2 suction valve open limit
+%IX3.1,discrete,25,PLC reads,U2_ZSC_USV,BOOL,,,station,u2UsvClosed,Unit 2 suction valve closed limit
+%IX3.2,discrete,26,PLC reads,U2_ZSO_UDV,BOOL,,,station,u2UdvOpen,Unit 2 discharge valve open limit
+%IX3.3,discrete,27,PLC reads,U2_ZSC_UDV,BOOL,,,station,u2UdvClosed,Unit 2 discharge valve closed limit
+%IX3.4,discrete,28,PLC reads,U2_ZSC_Vent,BOOL,,,station,u2VentClosed,Unit 2 case vent closed limit
+%IX3.5,discrete,29,PLC reads,U2_BE_Flame,BOOL,,,station,u2Flame,Unit 2 flame detector
+%IX4.0,discrete,32,PLC reads,PB_StationStart,BOOL,,,pb_station_start,tag,STATION START pushbutton
+%IX4.1,discrete,33,PLC reads,PB_StationStop_NC,BOOL,,,pb_station_stop,tag,STATION STOP pushbutton (normally closed: FALSE while pressed)
+%IX4.2,discrete,34,PLC reads,ESD1_PB_NC,BOOL,,,esd1,tag,"ESD-1 station emergency shutdown, panel (TRUE while released)"
+%IX4.3,discrete,35,PLC reads,ESD2_PB_NC,BOOL,,,esd2,tag,ESD-2 emergency shutdown at the yard gate (TRUE while released)
+%IX4.4,discrete,36,PLC reads,PB_Reset,BOOL,,,pb_reset,tag,RESET pushbutton (ESD and unit trips)
+%IX4.5,discrete,37,PLC reads,PB_SetpointUp,BOOL,,,pb_sp_up,tag,discharge setpoint +10 psi
+%IX4.6,discrete,38,PLC reads,PB_SetpointDown,BOOL,,,pb_sp_down,tag,discharge setpoint -10 psi
+%IX4.7,discrete,39,PLC reads,GD201_Gas,BOOL,,,gd201,rightTag,GD-201 combustible gas detector at 40 % LEL (the selector stands in for it: GAS = detected)
+%IX5.0,discrete,40,PLC reads,FD202_Fire,BOOL,,,fd202,rightTag,FD-202 UV/IR flame detector in the compressor building (the selector stands in for it: FIRE = detected)
+%IX5.1,discrete,41,PLC reads,SS_LeadUnit2,BOOL,,,ss_lead,rightTag,lead unit selector (TRUE = unit 2 leads)
+%IX5.2,discrete,42,PLC reads,SS_AutoSequence,BOOL,,,ss_auto,rightTag,lead/lag selector (TRUE = AUTO sequencing)
+%IX6.0,discrete,48,PLC reads,U1_PB_Start,BOOL,,,u1_pb_start,tag,Unit 1 START pushbutton
+%IX6.1,discrete,49,PLC reads,U1_PB_Stop_NC,BOOL,,,u1_pb_stop,tag,Unit 1 STOP pushbutton (normally closed: FALSE while pressed)
+%IX6.2,discrete,50,PLC reads,U2_PB_Start,BOOL,,,u2_pb_start,tag,Unit 2 START pushbutton
+%IX6.3,discrete,51,PLC reads,U2_PB_Stop_NC,BOOL,,,u2_pb_stop,tag,Unit 2 STOP pushbutton (normally closed: FALSE while pressed)
+%IW0,input,0,PLC reads,PT100_Upstream,REAL,0.1,psig,station,pt100,PT-100 upstream mainline pressure
+%IW1,input,1,PLC reads,PT101_Suction,REAL,0.1,psig,station,pt101,PT-101 station suction header pressure
+%IW2,input,2,PLC reads,PT102_Discharge,REAL,0.1,psig,station,pt102,PT-102 station discharge header pressure
+%IW3,input,3,PLC reads,PT103_Mainline,REAL,0.1,psig,station,pt103,PT-103 downstream mainline pressure
+%IW4,input,4,PLC reads,FT104_Station,REAL,0.1,MMSCFD,station,ft104,FT-104 station throughput
+%IW5,input,5,PLC reads,TT105_Discharge,REAL,0.1,F,station,tt105,"TT-105 station discharge temperature, after the aftercooler"
+%IW6,input,6,PLC reads,LT110_Scrubber,REAL,0.1,%,station,lt110,LT-110 scrubber liquid level
+%IW7,input,7,PLC reads,FT106_Delivery,REAL,0.1,MMSCFD,station,ft106,FT-106 delivery to the downstream line
+%IW10,input,10,PLC reads,U1_SE_Speed,REAL,0.1,%,station,u1Speed,Unit 1 power turbine speed
+%IW11,input,11,PLC reads,U1_FT_Flow,REAL,0.1,MMSCFD,station,u1Flow,Unit 1 compressor flow (anti-surge flow element)
+%IW12,input,12,PLC reads,U1_PT_Suction,REAL,0.1,psig,station,u1Ps,Unit 1 compressor suction pressure
+%IW13,input,13,PLC reads,U1_PT_Discharge,REAL,0.1,psig,station,u1Pd,Unit 1 compressor discharge pressure
+%IW14,input,14,PLC reads,U1_TT_Discharge,REAL,0.1,F,station,u1Td,Unit 1 compressor discharge temperature
+%IW15,input,15,PLC reads,U1_VT_Vibration,REAL,0.01,mils,station,u1Vib,Unit 1 shaft vibration
+%IW16,input,16,PLC reads,U1_PT_LubeOil,REAL,0.1,psig,station,u1Lube,Unit 1 lube oil header pressure
+%IW17,input,17,PLC reads,U1_TT_T5,REAL,1.0,F,station,u1T5,Unit 1 turbine exhaust temperature (T5)
+%IW18,input,18,PLC reads,U1_ZT_ASV,REAL,0.1,%,station,u1RecyclePos,Unit 1 anti-surge valve position (% open)
+%IW20,input,20,PLC reads,U2_SE_Speed,REAL,0.1,%,station,u2Speed,Unit 2 power turbine speed
+%IW21,input,21,PLC reads,U2_FT_Flow,REAL,0.1,MMSCFD,station,u2Flow,Unit 2 compressor flow (anti-surge flow element)
+%IW22,input,22,PLC reads,U2_PT_Suction,REAL,0.1,psig,station,u2Ps,Unit 2 compressor suction pressure
+%IW23,input,23,PLC reads,U2_PT_Discharge,REAL,0.1,psig,station,u2Pd,Unit 2 compressor discharge pressure
+%IW24,input,24,PLC reads,U2_TT_Discharge,REAL,0.1,F,station,u2Td,Unit 2 compressor discharge temperature
+%IW25,input,25,PLC reads,U2_VT_Vibration,REAL,0.01,mils,station,u2Vib,Unit 2 shaft vibration
+%IW26,input,26,PLC reads,U2_PT_LubeOil,REAL,0.1,psig,station,u2Lube,Unit 2 lube oil header pressure
+%IW27,input,27,PLC reads,U2_TT_T5,REAL,1.0,F,station,u2T5,Unit 2 turbine exhaust temperature (T5)
+%IW28,input,28,PLC reads,U2_ZT_ASV,REAL,0.1,%,station,u2RecyclePos,Unit 2 anti-surge valve position (% open)
+%QX0.0,coil,0,PLC writes,SV101_OpenCmd,BOOL,,,station,svOpenCmd,SV-101 station suction valve: open (fails closed)
+%QX0.1,coil,1,PLC writes,DV102_OpenCmd,BOOL,,,station,dvOpenCmd,DV-102 station discharge valve: open (fails closed)
+%QX0.2,coil,2,PLC writes,BV103_CloseCmd,BOOL,,,station,bvCloseCmd,BV-103 station bypass: close (fails open)
+%QX0.3,coil,3,PLC writes,BDV104_CloseCmd,BOOL,,,station,bdvCloseCmd,BDV-104 station blowdown: hold closed (fails open = vents the yard)
+%QX0.4,coil,4,PLC writes,LV110_DumpCmd,BOOL,,,station,dumpCmd,LV-110 scrubber dump valve: open
+%QX0.5,coil,5,PLC writes,E301_Fan1Cmd,BOOL,,,station,fan1Cmd,E-301 aftercooler fan 1
+%QX0.6,coil,6,PLC writes,E301_Fan2Cmd,BOOL,,,station,fan2Cmd,E-301 aftercooler fan 2
+%QX1.0,coil,8,PLC writes,U1_LubePumpCmd,BOOL,,,station,u1LubeCmd,Unit 1 lube oil pump
+%QX1.1,coil,9,PLC writes,U1_USV_OpenCmd,BOOL,,,station,u1UsvOpenCmd,Unit 1 suction valve: open
+%QX1.2,coil,10,PLC writes,U1_UDV_OpenCmd,BOOL,,,station,u1UdvOpenCmd,Unit 1 discharge valve: open
+%QX1.3,coil,11,PLC writes,U1_Vent_CloseCmd,BOOL,,,station,u1VentCloseCmd,Unit 1 case vent: hold closed (fails open = blows the unit down)
+%QX1.4,coil,12,PLC writes,U1_StarterCmd,BOOL,,,station,u1StarterCmd,Unit 1 starter motor
+%QX1.5,coil,13,PLC writes,U1_FuelValveCmd,BOOL,,,station,u1FuelCmd,Unit 1 fuel gas shutoff valve: open
+%QX1.6,coil,14,PLC writes,U1_IgnitorCmd,BOOL,,,station,u1IgnitorCmd,Unit 1 ignitor
+%QX2.0,coil,16,PLC writes,U2_LubePumpCmd,BOOL,,,station,u2LubeCmd,Unit 2 lube oil pump
+%QX2.1,coil,17,PLC writes,U2_USV_OpenCmd,BOOL,,,station,u2UsvOpenCmd,Unit 2 suction valve: open
+%QX2.2,coil,18,PLC writes,U2_UDV_OpenCmd,BOOL,,,station,u2UdvOpenCmd,Unit 2 discharge valve: open
+%QX2.3,coil,19,PLC writes,U2_Vent_CloseCmd,BOOL,,,station,u2VentCloseCmd,Unit 2 case vent: hold closed (fails open = blows the unit down)
+%QX2.4,coil,20,PLC writes,U2_StarterCmd,BOOL,,,station,u2StarterCmd,Unit 2 starter motor
+%QX2.5,coil,21,PLC writes,U2_FuelValveCmd,BOOL,,,station,u2FuelCmd,Unit 2 fuel gas shutoff valve: open
+%QX2.6,coil,22,PLC writes,U2_IgnitorCmd,BOOL,,,station,u2IgnitorCmd,Unit 2 ignitor
+%QX4.0,coil,32,PLC writes,L_StationOnline,BOOL,,,l_l_stationonline,tag,lamp: station online (a unit is loaded)
+%QX4.1,coil,33,PLC writes,L_ESD,BOOL,,,l_l_esd,tag,lamp: station ESD
+%QX4.2,coil,34,PLC writes,L_GasDetected,BOOL,,,l_l_gasdetected,tag,lamp: combustible gas detected
+%QX4.3,coil,35,PLC writes,L_FireDetected,BOOL,,,l_l_firedetected,tag,lamp: fire detected
+%QX4.4,coil,36,PLC writes,L_ScrubberHigh,BOOL,,,l_l_scrubberhigh,tag,lamp: scrubber high level
+%QX4.5,coil,37,PLC writes,L_BypassOpen,BOOL,,,l_l_bypassopen,tag,lamp: station bypass open
+%QX4.6,coil,38,PLC writes,L_PSVLifting,BOOL,,,l_l_psvlifting,tag,lamp: PSV-105 lifting
+%QX4.7,coil,39,PLC writes,L_HighDischarge,BOOL,,,l_l_highdischarge,tag,lamp: high discharge pressure
+%QX5.0,coil,40,PLC writes,U1_L_Running,BOOL,,,u1_l_running,tag,lamp: unit 1 running (in its start/stop sequence)
+%QX5.1,coil,41,PLC writes,U1_L_Loaded,BOOL,,,u1_l_loaded,tag,lamp: unit 1 loaded (on the line)
+%QX5.2,coil,42,PLC writes,U1_L_Alarm,BOOL,,,u1_l_alarm,tag,lamp: unit 1 alarm
+%QX5.3,coil,43,PLC writes,U1_L_Shutdown,BOOL,,,u1_l_shutdown,tag,lamp: unit 1 shut down (locked out until RESET)
+%QX5.4,coil,44,PLC writes,U1_L_Recycle,BOOL,,,u1_l_recycle,tag,lamp: unit 1 anti-surge valve open
+%QX6.0,coil,48,PLC writes,U2_L_Running,BOOL,,,u2_l_running,tag,lamp: unit 2 running (in its start/stop sequence)
+%QX6.1,coil,49,PLC writes,U2_L_Loaded,BOOL,,,u2_l_loaded,tag,lamp: unit 2 loaded (on the line)
+%QX6.2,coil,50,PLC writes,U2_L_Alarm,BOOL,,,u2_l_alarm,tag,lamp: unit 2 alarm
+%QX6.3,coil,51,PLC writes,U2_L_Shutdown,BOOL,,,u2_l_shutdown,tag,lamp: unit 2 shut down (locked out until RESET)
+%QX6.4,coil,52,PLC writes,U2_L_Recycle,BOOL,,,u2_l_recycle,tag,lamp: unit 2 anti-surge valve open
+%QW0,holding,0,PLC writes,U1_SpeedRef,REAL,0.1,%,station,u1SpeedRef,Unit 1 power turbine speed reference
+%QW1,holding,1,PLC writes,U1_ASV_CloseDemand,REAL,0.1,%,station,u1RecycleCloseCmd,"Unit 1 anti-surge valve CLOSE demand (100 - % open; 0 = fully open, so the valve fails open)"
+%QW2,holding,2,PLC writes,U2_SpeedRef,REAL,0.1,%,station,u2SpeedRef,Unit 2 power turbine speed reference
+%QW3,holding,3,PLC writes,U2_ASV_CloseDemand,REAL,0.1,%,station,u2RecycleCloseCmd,"Unit 2 anti-surge valve CLOSE demand (100 - % open; 0 = fully open, so the valve fails open)"
+%QW10,holding,10,PLC writes,D_Suction,INT,,psig,d_d_suction,tag,panel display: station suction pressure
+%QW11,holding,11,PLC writes,D_Discharge,INT,,psig,d_d_discharge,tag,panel display: station discharge pressure
+%QW12,holding,12,PLC writes,D_Mainline,INT,,psig,d_d_mainline,tag,panel display: downstream mainline pressure
+%QW13,holding,13,PLC writes,D_Flow,INT,,MMSCFD,d_d_flow,tag,panel display: station throughput
+%QW14,holding,14,PLC writes,D_DischTemp,INT,,F,d_d_dischtemp,tag,panel display: station discharge temperature
+%QW15,holding,15,PLC writes,D_Setpoint,INT,,psig,d_d_setpoint,tag,panel display: discharge pressure setpoint
+%QW16,holding,16,PLC writes,D_Scrubber,INT,,%,d_d_scrubber,tag,panel display: scrubber level
+%QW17,holding,17,PLC writes,D_StationState,INT,,,d_d_stationstate,tag,"panel display: station state (0 down, 1 pressurizing, 2 ready, 3 online, 4 stopping, 9 ESD)"
+%QW20,holding,20,PLC writes,U1_D_Speed,INT,,%,u1_d_speed,tag,panel display: unit 1 speed
+%QW21,holding,21,PLC writes,U1_D_ASV,INT,,%,u1_d_asv,tag,panel display: unit 1 anti-surge valve position
+%QW22,holding,22,PLC writes,U1_D_Margin,INT,,%,u1_d_margin,tag,panel display: unit 1 surge margin
+%QW23,holding,23,PLC writes,U1_D_Step,INT,,,u1_d_step,tag,panel display: unit 1 start/stop sequence step
+%QW24,holding,24,PLC writes,U1_D_FirstOut,INT,,,u1_d_firstout,tag,panel display: unit 1 first-out shutdown code
+%QW30,holding,30,PLC writes,U2_D_Speed,INT,,%,u2_d_speed,tag,panel display: unit 2 speed
+%QW31,holding,31,PLC writes,U2_D_ASV,INT,,%,u2_d_asv,tag,panel display: unit 2 anti-surge valve position
+%QW32,holding,32,PLC writes,U2_D_Margin,INT,,%,u2_d_margin,tag,panel display: unit 2 surge margin
+%QW33,holding,33,PLC writes,U2_D_Step,INT,,,u2_d_step,tag,panel display: unit 2 start/stop sequence step
+%QW34,holding,34,PLC writes,U2_D_FirstOut,INT,,,u2_d_firstout,tag,panel display: unit 2 first-out shutdown code
+%QW40,holding,40,PLC writes,StackLight,INT,,,stack,tag,"stack light bitmask: 1 green online, 2 amber alarm, 4 red ESD or a unit shut down"

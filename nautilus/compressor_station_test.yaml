@@ -1,0 +1,410 @@
+# Acceptance tests for Compressor Station 410, written from the specification in each program's header.
+# No plant runs here: each test gives the field inputs by hand (limit switches, transmitters, panel buttons)
+# and checks what the controller commands. The normally-closed stop buttons and E-stops start TRUE (released).
+#
+#   naut test .          all of them, in virtual time
+#   naut test . -run esd only the ESD tests
+
+tests:
+  # ======================= station ESD (protection.ld) =======================
+  - name: esd-1 latches, closes the station in, vents the yard and shuts the units down
+    given: { PB_StationStart: true }
+    steps:
+      - scans: 1
+      - given: { PB_StationStart: false, ESD1_PB_NC: false }
+        scans: 2
+        expect: { StationESD: true, ESD_FirstOut: 1, StationState: 9, SV101_OpenCmd: false, DV102_OpenCmd: false,
+                  BV103_CloseCmd: false, BDV104_CloseCmd: false, U1_FuelValveCmd: false, U1_Trip: true, U1_FirstOut: 1,
+                  U2_Trip: true, L_ESD: true }
+      # RESET is refused while the button is still pressed
+      - given: { PB_Reset: true }
+        scans: 2
+        expect: { StationESD: true }
+      - given: { PB_Reset: false, ESD1_PB_NC: true }
+        scans: 2
+        expect: { StationESD: true, BDV104_CloseCmd: false }
+      # released, RESET clears the ESD, the first-out and the unit lockouts
+      - given: { PB_Reset: true }
+        scans: 2
+        expect: { StationESD: false, ESD_FirstOut: 0, U1_Trip: false, U1_FirstOut: 0, StationState: 0, BDV104_CloseCmd: true }
+
+  - name: esd-2 at the gate trips the station with its own first-out
+    given: { ESD2_PB_NC: false }
+    scans: 2
+    expect: { StationESD: true, ESD_FirstOut: 2 }
+
+  - name: gas must hold 2 s, and the first-out keeps the first cause when fire follows
+    given: { GD201_Gas: true }
+    steps:
+      - advance: 1.9s
+        expect: { StationESD: false, L_GasDetected: true }
+      - advance: 0.2s
+        expect: { StationESD: true, ESD_FirstOut: 3 }
+      - given: { FD202_Fire: true }
+        scans: 2
+        expect: { ESD_FirstOut: 3, L_FireDetected: true }
+
+  - name: fire trips the station at once
+    given: { FD202_Fire: true }
+    scans: 1
+    expect: { StationESD: true, ESD_FirstOut: 4 }
+
+  - name: discharge pressure high-high trips the station
+    given: { PT102_Discharge: 990.0 }
+    scans: 1
+    expect: { StationESD: true, ESD_FirstOut: 5 }
+
+  # ======================= station sequence (sequence.st) =======================
+  - name: station start pressurizes through SV-101, then is ready
+    given: { PT100_Upstream: 700.0, PT103_Mainline: 690.0, PT101_Suction: 0.0, PT102_Discharge: 0.0 }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 2
+        expect: { StationState: 1, SV101_OpenCmd: true, DV102_OpenCmd: false, BV103_CloseCmd: false }
+      # open but not yet up to pressure
+      - given: { ZSO101_SV: true, PT101_Suction: 600.0 }
+        scans: 2
+        expect: { StationState: 1 }
+      - given: { PT101_Suction: 690.0 }
+        scans: 2
+        expect: { StationState: 2, StationReady: true }
+      # DV-102 waits for the discharge header to come up to the line
+      - scans: 2
+        expect: { DV102_Req: true, DV102_OpenCmd: false }
+      - given: { PT102_Discharge: 650.0 }
+        scans: 2
+        expect: { DV102_OpenCmd: true }
+      # once open, DV-102 holds even if the header sags
+      - given: { PT102_Discharge: 500.0 }
+        scans: 2
+        expect: { DV102_OpenCmd: true }
+
+  - name: a discharge header blocked in above the line may open DV-102
+    given: { PT100_Upstream: 700.0, PT103_Mainline: 650.0, PT101_Suction: 690.0, PT102_Discharge: 810.0, ZSO101_SV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 3
+        expect: { StationState: 2, DV102_OpenCmd: true }
+
+  - name: the yard not pressurized in 60 s aborts the start
+    given: { PT100_Upstream: 700.0, PT101_Suction: 100.0 }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        advance: 59s
+        expect: { StationState: 1, StationStartFail: false }
+      - advance: 1.2s
+        expect: { StationState: 0, StationStartFail: true, SV101_OpenCmd: false, AnyAlarm: true }
+
+  - name: station stop takes the station down
+    given: { PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 3
+        expect: { StationState: 2 }
+      - given: { PB_StationStop_NC: false }
+        scans: 1
+      - given: { PB_StationStop_NC: true }
+        scans: 2
+        expect: { StationState: 0, SV101_OpenCmd: false }
+
+  # ======================= unit start/stop sequence (lib/unit_sequencer.st) =======================
+  - name: unit 1 starts step by step, loads, and stops through cooldown and postlube
+    given: { PT100_Upstream: 700.0, PT101_Suction: 695.0, PT102_Discharge: 690.0, PT103_Mainline: 690.0, ZSO101_SV: true,
+             ZSO102_DV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 3
+        expect: { StationState: 2 }
+      # START (MAN mode) begins the prelube
+      - given: { U1_PB_Start: true }
+        scans: 1
+      - given: { U1_PB_Start: false }
+        scans: 2
+        expect: { U1_Step: 1, U1_LubePumpCmd: true, U1_USV_OpenCmd: false, U1_L_Running: true, U2_Step: 0 }
+      # lube oil must hold 5 s
+      - given: { U1_PT_LubeOil: 45.0 }
+        advance: 4.8s
+        expect: { U1_Step: 1 }
+      - advance: 0.4s
+        expect: { U1_Step: 2, U1_USV_OpenCmd: true, U1_Vent_CloseCmd: false }
+      # purge for 10 s with the suction valve open
+      - given: { U1_ZSO_USV: true }
+        advance: 10.2s
+        expect: { U1_Step: 3, U1_Vent_CloseCmd: true }
+      # pressurize waits for the case to reach header pressure
+      - given: { U1_ZSC_Vent: true, U1_PT_Suction: 600.0 }
+        advance: 3s
+        expect: { U1_Step: 3 }
+      - given: { U1_PT_Suction: 690.0 }
+        advance: 2.2s
+        expect: { U1_Step: 4, U1_UDV_OpenCmd: true }
+      - given: { U1_ZSO_UDV: true }
+        scans: 2
+        expect: { U1_Step: 5, U1_StarterCmd: true, U1_FuelValveCmd: false }
+      # crank speed must hold 8 s before ignition
+      - given: { U1_SE_Speed: 25.0 }
+        advance: 8.2s
+        expect: { U1_Step: 6, U1_FuelValveCmd: true, U1_IgnitorCmd: true, U1_StarterCmd: true }
+      - given: { U1_BE_Flame: true }
+        scans: 2
+        expect: { U1_Step: 7, U1_IgnitorCmd: false, U1_SpeedRef: 68.0 }
+      # past 50 % the starter drops out
+      - given: { U1_SE_Speed: 55.0 }
+        scans: 2
+        expect: { U1_Step: 7, U1_StarterCmd: false }
+      - given: { U1_SE_Speed: 68.0 }
+        scans: 2
+        expect: { U1_Step: 8, U1_ASV_CloseDemand: 0.0 }
+      # warm-up 20 s, then loaded
+      - given: { U1_SE_Speed: 90.0 }
+        advance: 20.2s
+        expect: { U1_Step: 9, U1_Loaded: true, StationState: 3, StationOnline: true, BV103_CloseCmd: true, L_StationOnline: true }
+      # STOP unloads to idle, cools down 20 s, runs down, postlubes 20 s
+      - given: { U1_PB_Stop_NC: false }
+        scans: 1
+      - given: { U1_PB_Stop_NC: true }
+        scans: 2
+        expect: { U1_Step: 10, U1_SpeedRef: 68.0, U1_ASV_CloseDemand: 0.0, StationState: 2, BV103_CloseCmd: false }
+      - given: { U1_SE_Speed: 68.0 }
+        scans: 2
+        expect: { U1_Step: 11 }
+      - advance: 20.2s
+        expect: { U1_Step: 12, U1_FuelValveCmd: false, U1_LubePumpCmd: true }
+      - given: { U1_BE_Flame: false, U1_SE_Speed: 2.0 }
+        scans: 2
+        expect: { U1_Step: 13, U1_USV_OpenCmd: false, U1_Vent_CloseCmd: false, U1_LubePumpCmd: true }
+      - advance: 20.2s
+        expect: { U1_Step: 0, U1_LubePumpCmd: false, U1_L_Running: false, U1_Available: true }
+
+  - name: no light-off in 6 s shuts the unit down with a flame first-out
+    given: { PT100_Upstream: 700.0, PT101_Suction: 695.0, PT102_Discharge: 690.0, PT103_Mainline: 690.0, ZSO101_SV: true,
+             ZSO102_DV: true, U1_PT_LubeOil: 45.0, U1_ZSO_USV: true, U1_ZSC_Vent: true, U1_PT_Suction: 690.0, U1_ZSO_UDV: true,
+             U1_SE_Speed: 25.0 }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 3
+      - given: { U1_PB_Start: true }
+        scans: 1
+      - given: { U1_PB_Start: false }
+        until: 60s
+        expect: { U1_Step: 6 }
+      - advance: 5.8s
+        expect: { U1_Trip: false, U1_FuelValveCmd: true }
+      - advance: 0.5s
+        expect: { U1_Trip: true, U1_FirstOut: 6, U1_Step: 20, U1_FuelValveCmd: false, U1_IgnitorCmd: false,
+                  U1_Vent_CloseCmd: false, U1_LubePumpCmd: true, U1_L_Shutdown: true, AnyShutdown: true, StackLight: 4 }
+
+  - name: a start step that never completes shuts the unit down
+    given: { PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 3
+      - given: { U1_PB_Start: true }
+        scans: 1
+      # no lube oil pressure, prelube times out at 20 s
+      - given: { U1_PB_Start: false }
+        advance: 19.8s
+        expect: { U1_Trip: false }
+      - advance: 0.4s
+        expect: { U1_Trip: true, U1_FirstOut: 10 }
+
+  - name: a unit will not start while the station is down
+    given: { U1_PB_Start: true }
+    scans: 3
+    expect: { U1_Step: 0 }
+
+  # ======================= unit protection (lib/unit_protection.ld) =======================
+  - name: vibration over the trip setting for 1 s shuts the unit down; a shorter excursion does not
+    steps:
+      - given: { U1_VT_Vibration: 4.5 }
+        advance: 0.9s
+      - given: { U1_VT_Vibration: 1.0 }
+        scans: 2
+        expect: { U1_Trip: false }
+      - given: { U1_VT_Vibration: 4.5 }
+        advance: 1.1s
+        expect: { U1_Trip: true, U1_FirstOut: 2, U2_Trip: false }
+
+  - name: first-out keeps the first cause; reset waits until every cause has cleared
+    steps:
+      - given: { U2_VT_Vibration: 4.5 }
+        advance: 1.1s
+        expect: { U2_Trip: true, U2_FirstOut: 2 }
+      - given: { U2_TT_T5: 1200.0 }
+        advance: 3s
+        expect: { U2_FirstOut: 2 }
+      - given: { U2_VT_Vibration: 1.0, PB_Reset: true }
+        scans: 2
+        expect: { U2_Trip: true }
+      - given: { PB_Reset: false, U2_TT_T5: 900.0 }
+        scans: 2
+      - given: { PB_Reset: true }
+        scans: 2
+        expect: { U2_Trip: false, U2_FirstOut: 0 }
+
+  - name: low lube oil counts only while the shaft turns
+    given: { U1_PT_LubeOil: 5.0 }
+    steps:
+      - advance: 5s
+        expect: { U1_Trip: false }
+      - given: { U1_SE_Speed: 50.0 }
+        advance: 3.2s
+        expect: { U1_Trip: true, U1_FirstOut: 3 }
+
+  - name: overspeed trips with no delay
+    given: { U2_SE_Speed: 106.0 }
+    scans: 1
+    expect: { U2_Trip: true, U2_FirstOut: 5 }
+
+  - name: alarms come before the shutdowns
+    given: { U1_VT_Vibration: 3.0, TT105_Discharge: 128.0 }
+    scans: 2
+    expect: { U1_Alarm: true, U1_Trip: false, U1_L_Alarm: true, DischTempAlm: true, AnyAlarm: true, StackLight: 2 }
+
+  - name: scrubber high-high for 1 s shuts both units down
+    given: { LSHH110: true }
+    steps:
+      - advance: 0.9s
+        expect: { U1_Trip: false, L_ScrubberHigh: true }
+      - advance: 0.2s
+        expect: { U1_Trip: true, U1_FirstOut: 7, U2_Trip: true, U2_FirstOut: 7, StationESD: false }
+
+  - name: discharge pressure high for 2 s shuts the units down, short of an ESD
+    given: { PT102_Discharge: 960.0 }
+    steps:
+      - advance: 1.9s
+        expect: { U1_Trip: false, L_HighDischarge: true }
+      - advance: 0.2s
+        expect: { U1_Trip: true, U1_FirstOut: 8, StationESD: false }
+
+  - name: discharge temperature high for 5 s shuts the units down
+    given: { TT105_Discharge: 140.0 }
+    steps:
+      - advance: 4.9s
+        expect: { U1_Trip: false }
+      - advance: 0.2s
+        expect: { U1_Trip: true, U1_FirstOut: 9 }
+
+  # ======================= scrubber dump, aftercooler fans (protection.ld) =======================
+  - name: the scrubber dump opens at 60 % and closes at 20 %
+    steps:
+      - given: { LT110_Scrubber: 55.0 }
+        scans: 2
+        expect: { LV110_DumpCmd: false }
+      - given: { LT110_Scrubber: 61.0 }
+        scans: 2
+        expect: { LV110_DumpCmd: true }
+      - given: { LT110_Scrubber: 30.0 }
+        scans: 2
+        expect: { LV110_DumpCmd: true }
+      - given: { LT110_Scrubber: 19.0 }
+        scans: 2
+        expect: { LV110_DumpCmd: false }
+
+  - name: the aftercooler fans stage on with temperature, each with a dead band
+    steps:
+      - given: { TT105_Discharge: 106.0 }
+        scans: 2
+        expect: { E301_Fan1Cmd: true, E301_Fan2Cmd: false }
+      - given: { TT105_Discharge: 113.0 }
+        scans: 2
+        expect: { E301_Fan1Cmd: true, E301_Fan2Cmd: true }
+      - given: { TT105_Discharge: 106.0 }
+        scans: 2
+        expect: { E301_Fan1Cmd: true, E301_Fan2Cmd: true }
+      - given: { TT105_Discharge: 100.0 }
+        scans: 2
+        expect: { E301_Fan1Cmd: true, E301_Fan2Cmd: false }
+      - given: { TT105_Discharge: 97.0 }
+        scans: 2
+        expect: { E301_Fan1Cmd: false }
+
+  # ======================= control (control.fbd, lib/antisurge.fbd) =======================
+  - name: the surge margin is the flow's distance from the surge-line flow
+    # Ps 600, Pd 800 psig: ratio 1.3254, head 0.4068, surge-line flow 168 x 0.6378 x 614.7/615 = 107.10 MMSCFD
+    given: { U1_PT_Suction: 600.0, U1_PT_Discharge: 800.0, U1_FT_Flow: 117.81 }
+    scans: 2
+    expect:
+      - ABS(U1_SurgeMargin - 10.0) < 0.1
+
+  - name: a unit that is not loaded holds its anti-surge valve fully open (close demand 0)
+    given: { U1_PT_Suction: 600.0, U1_PT_Discharge: 800.0, U1_FT_Flow: 300.0 }
+    scans: 3
+    expect: { U1_ASV_Open: 100.0, U1_ASV_CloseDemand: 0.0, U2_ASV_CloseDemand: 0.0 }
+
+  - name: offline, the split range asks for minimum speed and full capacity recycle
+    scans: 3
+    expect: { StationLoad: 0.0, LoadSpeed: 70.0, CapacityRecycle: 100.0, U1_SpeedRef: 0.0 }
+
+  # ======================= lead/lag (sequence.st) =======================
+  - name: in AUTO a ready station starts the lead unit, unit 1 by default
+    given: { SS_AutoSequence: true, PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 4
+        expect: { U1_Step: 1, U2_Step: 0 }
+
+  - name: the lead selector makes unit 2 lead
+    given: { SS_AutoSequence: true, SS_LeadUnit2: true, PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }
+    steps:
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 4
+        expect: { U1_Step: 0, U2_Step: 1 }
+
+  - name: a shut-down lead hands the start to the lag
+    given: { SS_AutoSequence: true, U1_SE_Speed: 106.0, PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }
+    steps:
+      - scans: 2
+        expect: { U1_Trip: true }
+      - given: { U1_SE_Speed: 0.0, PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false }
+        scans: 4
+        expect: { U1_Step: 0, U2_Step: 1 }
+
+  # ======================= panel (panel.st) =======================
+  - name: the setpoint buttons step 10 psi and stop below the PSH setting
+    steps:
+      - given: { PB_SetpointUp: true }
+        scans: 1
+      - given: { PB_SetpointUp: false }
+        scans: 1
+        expect: { DischargeSP: 860.0, D_Setpoint: 860 }
+      - repeat: 12
+        steps:
+          - given: { PB_SetpointUp: true }
+            scans: 1
+          - given: { PB_SetpointUp: false }
+            scans: 1
+      - expect: { DischargeSP: 940.0 }
+        scans: 1
+      - given: { PB_SetpointDown: true }
+        scans: 1
+      - given: { PB_SetpointDown: false }
+        scans: 1
+        expect: { DischargeSP: 930.0 }
+
+  - name: with CapRecycleBand at 0 the split range is all speed, and divides by nothing
+    given: { CapRecycleBand: 0.0 }
+    scans: 3
+    expect:
+      - CapacityRecycle = 0.0
+      - LoadSpeed = 70.0

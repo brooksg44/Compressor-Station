@@ -1,0 +1,70 @@
+PROGRAM Control
+(* Station load control and anti-surge. Gas_Pipeline_Control_Processes.md sections 2.4 and 2.5.
+
+   PIC-102 holds the station discharge pressure at DischargeSP. PIC-101 is an override: it keeps the suction
+   pressure from being pulled below SuctionMinSP. A LOW SELECT takes whichever asks for less load. The other
+   controller is held near the selected output (external reset limiting, CV_MAX), so it can take over without
+   first unwinding from 100 %.
+
+   Station load is split-ranged. Below CapRecycleBand (20 %) the units sit at minimum speed and the recycle
+   valves open for capacity. Above it, load raises speed from MinSpeedSP to MaxSpeedSP. Loaded units share
+   load at equal speed.
+
+   Each unit's anti-surge controller (AntiSurge, lib/antisurge.fbd) keeps it to the right of its surge line. *)
+FBD
+  NETWORK 'PIC-102: station discharge pressure'
+  // reverse acting: discharge above setpoint lowers the load. Off AUTO (no unit loaded) the output tracks 0,
+  // so the first unit loads at minimum speed
+  dischPic : PID(AUTO := StationOnline, PV := PT102_Discharge, SP := DischargeSP, KP := PIC_Kp, KI := PIC_Ki,
+                 CV_MAN := 0.0, CV_MIN := 0.0, CV_MAX := LoadLimitHi, DIRECT := FALSE, DT := ControlDtS)
+
+  NETWORK 'PIC-101: suction pressure override'
+  // direct acting: suction falling toward the limit lowers its output. Off AUTO it tracks 100, out of the way
+  suctPic : PID(AUTO := StationOnline, PV := PT101_Suction, SP := SuctionMinSP, KP := SPIC_Kp, KI := SPIC_Ki,
+                CV_MAN := 100.0, CV_MIN := 0.0, CV_MAX := LoadLimitHi, DIRECT := TRUE, DT := ControlDtS)
+
+  NETWORK 'Low select, with external reset limiting'
+  StationLoad := MIN(dischPic.CV, suctPic.CV)
+  SuctionOverride := LT(suctPic.CV, dischPic.CV)
+  // read by both PIDs next scan: neither may wind more than OverrideMargin above the selected load
+  LoadLimitHi := MIN(100.0, ADD(StationLoad, OverrideMargin))
+
+  NETWORK 'Split range: station load to unit speed and capacity recycle'
+  speedSpan = SUB(MaxSpeedSP, MinSpeedSP)
+  aboveBand = SUB(StationLoad, CapRecycleBand)
+  // guarded spans: CapRecycleBand may be set anywhere from 0 (no capacity recycle) to 100
+  loadSpan = MAX(SUB(100.0, CapRecycleBand), 0.1)
+  speedFrac = LIMIT(0.0, DIV(aboveBand, loadSpan), 1.0)
+  LoadSpeed := ADD(MinSpeedSP, MUL(speedFrac, speedSpan))
+  belowBand = SUB(CapRecycleBand, StationLoad)
+  bandSpan = MAX(CapRecycleBand, 0.1)
+  recycleFrac = LIMIT(0.0, DIV(belowBand, bandSpan), 1.0)
+  CapacityRecycle := MUL(recycleFrac, 100.0)
+
+  NETWORK 'Unit speed references'
+  // loaded: the station's speed; starting or stopping: the sequence's idle
+  U1_SpeedRef := SEL(U1_Loaded, U1_SeqSpeed, LoadSpeed)
+  U2_SpeedRef := SEL(U2_Loaded, U2_SeqSpeed, LoadSpeed)
+
+  NETWORK 'UIC-1: unit 1 anti-surge'
+  asc1 : AntiSurge(Enable := U1_ASC_Auto, Force := U1_ASC_Force, Flow := U1_FT_Flow, Ps := U1_PT_Suction,
+                   Pd := U1_PT_Discharge, ManualPos := U1_ASC_ManualPos, CapacityPos := CapacityRecycle,
+                   Kp := ASC_Kp, Ki := ASC_Ki, ControlMargin := ASC_ControlMargin,
+                   RecoveryMargin := ASC_RecoveryMargin, DT := ControlDtS)
+  U1_ASV_Open := asc1.Out
+  U1_SurgeMargin := asc1.Margin
+  U1_SurgeAlarm := asc1.SurgeAlarm
+  // the valve fails open, so the wire carries how much to CLOSE it
+  U1_ASV_CloseDemand := SUB(100.0, asc1.Out)
+
+  NETWORK 'UIC-2: unit 2 anti-surge'
+  asc2 : AntiSurge(Enable := U2_ASC_Auto, Force := U2_ASC_Force, Flow := U2_FT_Flow, Ps := U2_PT_Suction,
+                   Pd := U2_PT_Discharge, ManualPos := U2_ASC_ManualPos, CapacityPos := CapacityRecycle,
+                   Kp := ASC_Kp, Ki := ASC_Ki, ControlMargin := ASC_ControlMargin,
+                   RecoveryMargin := ASC_RecoveryMargin, DT := ControlDtS)
+  U2_ASV_Open := asc2.Out
+  U2_SurgeMargin := asc2.Margin
+  U2_SurgeAlarm := asc2.SurgeAlarm
+  U2_ASV_CloseDemand := SUB(100.0, asc2.Out)
+END_FBD
+END_PROGRAM

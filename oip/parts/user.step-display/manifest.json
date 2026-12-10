@@ -1,0 +1,84 @@
+{
+ "id": "user.step-display",
+ "name": "Step Display",
+ "category": "Devices",
+ "geometry": {
+  "kind": "rig",
+  "joints": [],
+  "bounds": {
+   "length": 0.26,
+   "width": 0.03,
+   "top": 0.036
+  },
+  "links": [
+   {
+    "name": "body",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.26,
+      0.036,
+      0.02
+     ]
+    },
+    "offset": [
+     0,
+     0.018,
+     0.01
+    ],
+    "color": [
+     0.1,
+     0.1,
+     0.11
+    ]
+   },
+   {
+    "name": "window",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.248,
+      0.026,
+      0.002
+     ]
+    },
+    "offset": [
+     0,
+     0.018,
+     0.0205
+    ],
+    "color": [
+     0.005,
+     0.005,
+     0.005
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "value",
+    "shape": {
+     "kind": "label",
+     "textFrom": "value",
+     "size": [
+      0.24,
+      0.02
+     ]
+    },
+    "offset": [
+     0,
+     0.018,
+     0.022
+    ],
+    "color": [
+     1,
+     0.72,
+     0.1
+    ]
+   }
+  ]
+ },
+ "sdk": {
+  "level": 15,
+  "of": "v2:1485:144vhoibg02"
+ }
+}

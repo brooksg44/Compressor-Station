@@ -1,0 +1,128 @@
+# Operator setpoints and the controller's own state. The I/O tags are in io.yaml (generated).
+#
+# ---- setpoints: pressure control -------------------------------------------------------------------------------
+  - { name: DischargeSP, role: setpoint, type: REAL, init: 850.0, unit: "psig", desc: "PIC-102 station discharge pressure setpoint (gas control; the panel SP buttons move it 10 psi)" }
+  - { name: SuctionMinSP, role: setpoint, type: REAL, init: 500.0, unit: "psig", desc: "PIC-101 suction pressure low limit: below it the override cuts station load" }
+  - { name: PIC_Kp, role: setpoint, type: REAL, init: 0.8, desc: "PIC-102 gain, % load per psi" }
+  - { name: PIC_Ki, role: setpoint, type: REAL, init: 0.03, unit: "1/s", desc: "PIC-102 integral, repeats per second" }
+  - { name: SPIC_Kp, role: setpoint, type: REAL, init: 1.5, desc: "PIC-101 suction override gain, % load per psi" }
+  - { name: SPIC_Ki, role: setpoint, type: REAL, init: 0.05, unit: "1/s", desc: "PIC-101 suction override integral, repeats per second" }
+  - { name: OverrideMargin, role: setpoint, type: REAL, init: 10.0, unit: "%", desc: "how far above the selected load a deselected controller may wind (external reset limit)" }
+  - { name: CapRecycleBand, role: setpoint, type: REAL, init: 20.0, unit: "%", desc: "split range: station load below this opens the recycle valves; above it, it raises unit speed" }
+  - { name: MinSpeedSP, role: setpoint, type: REAL, init: 70.0, unit: "%", desc: "minimum loaded speed" }
+  - { name: MaxSpeedSP, role: setpoint, type: REAL, init: 102.0, unit: "%", desc: "maximum speed" }
+  - { name: IdleSpeedSP, role: setpoint, type: REAL, init: 68.0, unit: "%", desc: "idle (warm-up and cooldown) speed" }
+# ---- setpoints: anti-surge ---------------------------------------------------------------------------------------
+  - { name: ASC_Kp, role: setpoint, type: REAL, init: 2.0, desc: "anti-surge controller gain, % valve per % margin" }
+  - { name: ASC_Ki, role: setpoint, type: REAL, init: 0.4, unit: "1/s", desc: "anti-surge controller integral, repeats per second" }
+  - { name: ASC_ControlMargin, role: setpoint, type: REAL, init: 10.0, unit: "%", desc: "surge control line: margin the controller holds (flow above surge-line flow)" }
+  - { name: ASC_RecoveryMargin, role: setpoint, type: REAL, init: 0.0, unit: "%", desc: "surge recovery line: below it the valve steps fully open for 3 s" }
+  - { name: U1_ASC_Auto, role: setpoint, type: BOOL, init: true, desc: "Unit 1 anti-surge controller in AUTO (FALSE: the valve goes to U1_ASC_ManualPos; try it at low demand to see surge)" }
+  - { name: U2_ASC_Auto, role: setpoint, type: BOOL, init: true, desc: "Unit 2 anti-surge controller in AUTO" }
+  - { name: U1_ASC_ManualPos, role: setpoint, type: REAL, init: 0.0, unit: "%", desc: "Unit 1 anti-surge valve position in MANUAL (% open)" }
+  - { name: U2_ASC_ManualPos, role: setpoint, type: REAL, init: 0.0, unit: "%", desc: "Unit 2 anti-surge valve position in MANUAL (% open)" }
+# ---- setpoints: lead/lag -------------------------------------------------------------------------------------------
+  - { name: LagStartBelowSP, role: setpoint, type: REAL, init: 15.0, unit: "psi", desc: "start the lag unit when discharge is this far below setpoint with the lead at full load" }
+  - { name: LagStartLoadSP, role: setpoint, type: REAL, init: 95.0, unit: "%", desc: "station load that counts as the lead unit at full load" }
+  - { name: LagStopLoadSP, role: setpoint, type: REAL, init: 25.0, unit: "%", desc: "stop the lag unit when station load stays below this (both units recycling)" }
+# ---- setpoints: protection ------------------------------------------------------------------------------------------
+  - { name: DischargeHiAlmSP, role: setpoint, type: REAL, init: 925.0, unit: "psig", desc: "PAH-102 high discharge pressure alarm" }
+  - { name: DischargeHiSP, role: setpoint, type: REAL, init: 950.0, unit: "psig", desc: "PSH-102 high discharge pressure: shuts the units down" }
+  - { name: DischargeHHSP, role: setpoint, type: REAL, init: 985.0, unit: "psig", desc: "PSHH-102 high-high discharge pressure: station ESD (MAOP 1000 psig; PSV-105 at 1010)" }
+  - { name: DVEqualizeSP, role: setpoint, type: REAL, init: 50.0, unit: "psi", desc: "DV-102 may open only with the discharge header no more than this below the mainline" }
+  - { name: PressurizedDP, role: setpoint, type: REAL, init: 25.0, unit: "psi", desc: "the yard counts as pressurized within this of the upstream line" }
+  - { name: VibAlarmSP, role: setpoint, type: REAL, init: 2.5, unit: "mils", desc: "high vibration alarm" }
+  - { name: VibTripSP, role: setpoint, type: REAL, init: 4.0, unit: "mils", desc: "high vibration shutdown (1 s)" }
+  - { name: T5AlarmSP, role: setpoint, type: REAL, init: 1080.0, unit: "F", desc: "high exhaust temperature alarm" }
+  - { name: T5TripSP, role: setpoint, type: REAL, init: 1150.0, unit: "F", desc: "high exhaust temperature shutdown (2 s)" }
+  - { name: LubeAlarmSP, role: setpoint, type: REAL, init: 25.0, unit: "psig", desc: "low lube oil pressure alarm" }
+  - { name: LubeTripSP, role: setpoint, type: REAL, init: 15.0, unit: "psig", desc: "low lube oil pressure shutdown while turning (3 s)" }
+  - { name: OverspeedSP, role: setpoint, type: REAL, init: 105.0, unit: "%", desc: "overspeed shutdown" }
+  - { name: DischTempAlarmSP, role: setpoint, type: REAL, init: 125.0, unit: "F", desc: "TAH-105 high station discharge temperature (pipe coating limit)" }
+  - { name: DischTempTripSP, role: setpoint, type: REAL, init: 135.0, unit: "F", desc: "TSH-105 shuts the units down (5 s)" }
+  - { name: Fan1OnSP, role: setpoint, type: REAL, init: 105.0, unit: "F", desc: "E-301 fan 1 on" }
+  - { name: Fan1OffSP, role: setpoint, type: REAL, init: 98.0, unit: "F", desc: "E-301 fan 1 off" }
+  - { name: Fan2OnSP, role: setpoint, type: REAL, init: 112.0, unit: "F", desc: "E-301 fan 2 on" }
+  - { name: Fan2OffSP, role: setpoint, type: REAL, init: 104.0, unit: "F", desc: "E-301 fan 2 off" }
+  - { name: DumpOpenSP, role: setpoint, type: REAL, init: 60.0, unit: "%", desc: "LV-110 opens at this scrubber level" }
+  - { name: DumpCloseSP, role: setpoint, type: REAL, init: 20.0, unit: "%", desc: "LV-110 closes at this scrubber level" }
+  - { name: ScrubberHighSP, role: setpoint, type: REAL, init: 75.0, unit: "%", desc: "LAH-110 high scrubber level alarm" }
+#
+# ---- state: station -------------------------------------------------------------------------------------------------
+  - { name: StationState, role: state, type: INT, init: 0, desc: "0 down, 1 pressurizing, 2 ready (units may start), 3 online (a unit loaded), 4 stopping, 9 ESD" }
+  - { name: StationReady, role: state, type: BOOL, init: false, desc: "station pressurized: units may start (state 2 or 3)" }
+  - { name: StationOnline, role: state, type: BOOL, init: false, desc: "a unit is loaded (state 3)" }
+  - { name: StationStartFail, role: state, type: BOOL, init: false, desc: "the yard did not pressurize within 60 s" }
+  - { name: SV101_Req, role: state, type: BOOL, init: false, desc: "sequence asks SV-101 open" }
+  - { name: DV102_Req, role: state, type: BOOL, init: false, desc: "sequence asks DV-102 open" }
+  - { name: BV103_CloseReq, role: state, type: BOOL, init: false, desc: "sequence asks the bypass closed" }
+  - { name: BDV104_CloseReq, role: state, type: BOOL, init: false, desc: "sequence asks the blowdown held closed" }
+  - { name: DV102_Equalized, role: state, type: BOOL, init: false, desc: "discharge header no more than DVEqualizeSP below the mainline: DV-102 may open" }
+  - { name: StationESD, role: state, type: BOOL, init: false, desc: "station ESD latched (RESET clears it once every cause is clear)" }
+  - { name: ESDDemand, role: state, type: BOOL, init: false, desc: "an ESD cause is present now" }
+  - { name: ESD_FirstOut, role: state, type: INT, init: 0, desc: "ESD first-out: 1 ESD-1 panel, 2 ESD-2 gate, 3 gas, 4 fire, 5 PSHH discharge" }
+  - { name: GasConfirmed, role: state, type: BOOL, init: false, desc: "GD-201 held 2 s" }
+  - { name: ScrubberHH, role: state, type: BOOL, init: false, desc: "LSHH-110 confirmed 1 s: shuts the units down" }
+  - { name: DischargeHigh, role: state, type: BOOL, init: false, desc: "PSH-102 confirmed 2 s: shuts the units down" }
+  - { name: DischTempHigh, role: state, type: BOOL, init: false, desc: "TSH-105 confirmed 5 s: shuts the units down" }
+  - { name: ScrubberHighAlm, role: state, type: BOOL, init: false, desc: "LAH-110 high scrubber level" }
+  - { name: DischargeHighAlm, role: state, type: BOOL, init: false, desc: "PAH-102 high discharge pressure" }
+  - { name: DischTempAlm, role: state, type: BOOL, init: false, desc: "TAH-105 high discharge temperature" }
+  - { name: AnyAlarm, role: state, type: BOOL, init: false, desc: "any station or unit alarm (amber stack light)" }
+  - { name: AnyShutdown, role: state, type: BOOL, init: false, desc: "station ESD or a unit shut down (red stack light)" }
+  - { name: StationLoad, role: state, type: REAL, init: 0.0, unit: "%", desc: "station load demand: the low select of PIC-102 and PIC-101" }
+  - { name: LoadLimitHi, role: state, type: REAL, init: 100.0, unit: "%", desc: "external reset limit fed back to both PIDs (selected load + OverrideMargin)" }
+  - { name: SuctionOverride, role: state, type: BOOL, init: false, desc: "PIC-101 has taken the load (suction too low)" }
+  - { name: LoadSpeed, role: state, type: REAL, init: 70.0, unit: "%", desc: "speed for loaded units, from the split range" }
+  - { name: CapacityRecycle, role: state, type: REAL, init: 0.0, unit: "%", desc: "recycle opening for capacity, from the split range" }
+  - { name: ControlDtS, role: state, type: REAL, init: 0.1, unit: "s", desc: "control task scan interval (dt-tag)" }
+#
+# ---- state: units (the same for U1 and U2) ---------------------------------------------------------------------------
+  - { name: U1_Step, role: state, type: INT, init: 0, desc: "Unit 1 start/stop sequence step: 0 stopped, 1 prelube, 2 purge, 3 pressurize, 4 open discharge, 5 crank, 6 ignite, 7 accelerate, 8 warm-up, 9 loaded, 10 unload, 11 cooldown, 12 rundown, 13 postlube, 20 shut down" }
+  - { name: U1_Available, role: state, type: BOOL, init: false, desc: "Unit 1 stopped and not shut down: may be started" }
+  - { name: U1_Running, role: state, type: BOOL, init: false, desc: "Unit 1 in its start/stop sequence (steps 1 to 13)" }
+  - { name: U1_Loaded, role: state, type: BOOL, init: false, desc: "Unit 1 loaded on the line (step 9)" }
+  - { name: U1_Fired, role: state, type: BOOL, init: false, desc: "Unit 1 fuel is on and a flame is expected (steps 7 to 11)" }
+  - { name: U1_SeqSpeed, role: state, type: REAL, init: 0.0, unit: "%", desc: "Unit 1 speed reference from the sequence (idle while starting and stopping)" }
+  - { name: U1_ASC_Force, role: state, type: BOOL, init: true, desc: "Unit 1 the sequence holds the anti-surge valve fully open (every step but loaded)" }
+  - { name: U1_FailToLight, role: state, type: BOOL, init: false, desc: "Unit 1 no flame within 6 s of ignition" }
+  - { name: U1_SeqFault, role: state, type: BOOL, init: false, desc: "Unit 1 a start step timed out" }
+  - { name: U1_LubeReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks for the lube oil pump" }
+  - { name: U1_USVReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks the suction valve open" }
+  - { name: U1_UDVReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks the discharge valve open" }
+  - { name: U1_VentCloseReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks the case vent closed" }
+  - { name: U1_StarterReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks for the starter" }
+  - { name: U1_FuelReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks for fuel" }
+  - { name: U1_IgnitorReq, role: state, type: BOOL, init: false, desc: "Unit 1 sequence asks for the ignitor" }
+  - { name: U1_StartReq, role: state, type: BOOL, init: false, desc: "Unit 1 start command to the sequence (panel or lead/lag)" }
+  - { name: U1_StopReq, role: state, type: BOOL, init: false, desc: "Unit 1 stop command to the sequence (panel, lead/lag or station stop)" }
+  - { name: U1_Trip, role: state, type: BOOL, init: false, desc: "Unit 1 shut down and locked out (RESET clears it once every cause is clear)" }
+  - { name: U1_Alarm, role: state, type: BOOL, init: false, desc: "Unit 1 a pre-shutdown alarm" }
+  - { name: U1_FirstOut, role: state, type: INT, init: 0, desc: "Unit 1 first-out shutdown: 1 station ESD, 2 vibration, 3 lube oil, 4 T5, 5 overspeed, 6 flame, 7 scrubber HH, 8 PSH discharge, 9 TSH discharge, 10 start failure" }
+  - { name: U1_SurgeMargin, role: state, type: REAL, init: 100.0, unit: "%", desc: "Unit 1 distance from the surge line: (flow / surge-line flow - 1) x 100" }
+  - { name: U1_SurgeAlarm, role: state, type: BOOL, init: false, desc: "Unit 1 operating left of the surge line while loaded" }
+  - { name: U1_ASV_Open, role: state, type: REAL, init: 100.0, unit: "%", desc: "Unit 1 anti-surge valve demand, % open" }
+  - { name: U2_Step, role: state, type: INT, init: 0, desc: "Unit 2 start/stop sequence step: 0 stopped, 1 prelube, 2 purge, 3 pressurize, 4 open discharge, 5 crank, 6 ignite, 7 accelerate, 8 warm-up, 9 loaded, 10 unload, 11 cooldown, 12 rundown, 13 postlube, 20 shut down" }
+  - { name: U2_Available, role: state, type: BOOL, init: false, desc: "Unit 2 stopped and not shut down: may be started" }
+  - { name: U2_Running, role: state, type: BOOL, init: false, desc: "Unit 2 in its start/stop sequence (steps 1 to 13)" }
+  - { name: U2_Loaded, role: state, type: BOOL, init: false, desc: "Unit 2 loaded on the line (step 9)" }
+  - { name: U2_Fired, role: state, type: BOOL, init: false, desc: "Unit 2 fuel is on and a flame is expected (steps 7 to 11)" }
+  - { name: U2_SeqSpeed, role: state, type: REAL, init: 0.0, unit: "%", desc: "Unit 2 speed reference from the sequence (idle while starting and stopping)" }
+  - { name: U2_ASC_Force, role: state, type: BOOL, init: true, desc: "Unit 2 the sequence holds the anti-surge valve fully open (every step but loaded)" }
+  - { name: U2_FailToLight, role: state, type: BOOL, init: false, desc: "Unit 2 no flame within 6 s of ignition" }
+  - { name: U2_SeqFault, role: state, type: BOOL, init: false, desc: "Unit 2 a start step timed out" }
+  - { name: U2_LubeReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks for the lube oil pump" }
+  - { name: U2_USVReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks the suction valve open" }
+  - { name: U2_UDVReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks the discharge valve open" }
+  - { name: U2_VentCloseReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks the case vent closed" }
+  - { name: U2_StarterReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks for the starter" }
+  - { name: U2_FuelReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks for fuel" }
+  - { name: U2_IgnitorReq, role: state, type: BOOL, init: false, desc: "Unit 2 sequence asks for the ignitor" }
+  - { name: U2_StartReq, role: state, type: BOOL, init: false, desc: "Unit 2 start command to the sequence (panel or lead/lag)" }
+  - { name: U2_StopReq, role: state, type: BOOL, init: false, desc: "Unit 2 stop command to the sequence (panel, lead/lag or station stop)" }
+  - { name: U2_Trip, role: state, type: BOOL, init: false, desc: "Unit 2 shut down and locked out (RESET clears it once every cause is clear)" }
+  - { name: U2_Alarm, role: state, type: BOOL, init: false, desc: "Unit 2 a pre-shutdown alarm" }
+  - { name: U2_FirstOut, role: state, type: INT, init: 0, desc: "Unit 2 first-out shutdown: 1 station ESD, 2 vibration, 3 lube oil, 4 T5, 5 overspeed, 6 flame, 7 scrubber HH, 8 PSH discharge, 9 TSH discharge, 10 start failure" }
+  - { name: U2_SurgeMargin, role: state, type: REAL, init: 100.0, unit: "%", desc: "Unit 2 distance from the surge line: (flow / surge-line flow - 1) x 100" }
+  - { name: U2_SurgeAlarm, role: state, type: BOOL, init: false, desc: "Unit 2 operating left of the surge line while loaded" }
+  - { name: U2_ASV_Open, role: state, type: REAL, init: 100.0, unit: "%", desc: "Unit 2 anti-surge valve demand, % open" }

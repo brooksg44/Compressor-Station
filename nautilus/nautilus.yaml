@@ -1,0 +1,39 @@
+# Compressor Station 410: a two-unit, gas-turbine-driven centrifugal compressor station on a natural gas
+# transmission mainline, simulated in Open Industry Project (../oip) and controlled over Modbus TCP.
+#
+#   naut check .     compile every program (0 errors, 0 warnings)
+#   naut test .      the acceptance suite (compressor_station_test.yaml), in virtual time
+#   naut run .       dashboard + tag API on http://127.0.0.1:8081, polling OIP on 127.0.0.1:5020
+#
+# Four tasks, three IEC languages, one tag store. Each language does what it's best at:
+#   sequence.st      ST   station states, the lead/lag auto sequence, and each unit's start/stop sequence
+#                         (the UnitSequencer block, lib/unit_sequencer.st). The sequence only ASKS (..._Req tags).
+#   protection.ld    LD   station ESD with first-out, each unit's shutdowns, first-out and output permissives
+#                         (the UnitProtection block, lib/unit_protection.ld), valve interlocks, scrubber dump,
+#                         cooler fans, alarms and lamps. The ladder DECIDES: it turns requests into commands.
+#   control.fbd      FBD  PIC-102 discharge pressure with the PIC-101 suction override (low select), the split
+#                         range from station load to unit speed and capacity recycle, and each unit's anti-surge
+#                         controller (the AntiSurge block, lib/antisurge.fbd).
+#   panel.st         ST   the panel's displays, stack light and setpoint buttons.
+name: compressor-station
+server:
+  addr: "127.0.0.1:8081"
+  online-edits: true
+tasks:
+  - program: sequence.st      # the first task is the main task
+    scan: 100ms
+  - name: protection
+    program: protection.ld
+    scan: 50ms
+  - name: control
+    program: control.fbd
+    scan: 100ms
+    dt-tag: ControlDtS
+  - name: panel
+    program: panel.st
+    scan: 100ms
+tag-files: [tags/io.yaml, tags/station.yaml]
+driver:
+  type: modbus
+  manifest: modbus_manifest.yaml
+  scan-rate: 50ms
