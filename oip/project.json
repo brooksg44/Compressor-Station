@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 9,
   "name": "Compressor Station (Nautilus)",
   "packages": [
     "parts/user.compressor-station",

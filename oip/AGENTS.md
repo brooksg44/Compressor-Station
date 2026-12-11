@@ -161,7 +161,7 @@ declared.
 | `%IX2.3` | program reads | BOOL | Compressor Station 410 (two gas-turbine centrifugal units) (`user.compressor-station`) | `u1UdvClosed` |
 | `%IX2.4` | program reads | BOOL | Compressor Station 410 (two gas-turbine centrifugal units) (`user.compressor-station`) | `u1VentClosed` |
 
-_(+87 more tags not listed. Read the scene file for the full set.)_
+_(+89 more tags not listed. Read the scene file for the full set.)_
 
 A tag the **program writes** is an output of your ST program: assign it. That is how you command a
 device. A tag the **program reads** is produced by the part (a sensor, a counter, a running flag): read
@@ -210,16 +210,16 @@ size (a chain transfer sets its own lane count and length), so read the paramete
 
 ## What is in the scene now
 
-60 parts:
+62 parts:
 
 | Package / type | Count |
 |---|---|
 | `user.digital-display` | 18 |
 | `user.pilot-light` | 18 |
 | `oip.push-button` | 11 |
+| `user.step-display` | 5 |
 | `oip.shape` | 4 |
 | `user.selector-switch` | 4 |
-| `user.step-display` | 3 |
 | `oip.stack-light` | 1 |
 | `user.compressor-station` | 1 |
 
@@ -345,9 +345,9 @@ every `checks` entry.
 
 Each check names exactly one **source**, one **timing** and one **predicate**:
 
-- source: `tag` (a PLC tag by name) or `probe` (`{"count":{…}}` for cargo counts, `{"passed":{"zone":{…}}}` for how many boxes have gone through a place so far, `{"square":{"zone":{…},"heading":30}}` for how far the worst box in a zone is turned off square to a heading in degrees (0 to 45; a spur's rotationY in degrees, checked with `always` + `max`), `{"pose":{"part":"<id>","axis":"x|y|z|yaw"}}` for a part's position, `{"joint":{"part":"<id>","joint":"<name>"}}` for the last value a part's behavior commanded on one of its rig joints (radians or metres), `{"lamp":{"part":"<id>","lamp":"<name>"}}` for whether a part's lamp is lit, checked with `equals: true` or `false`); `count`, `passed` and `square` take `"color": "red"|"green"|"blue"|"#rrggbb"`
-- timing: `at` (sample once at time *t*), `always` (must hold), or `eventually` (must hold at some point); `always` and `eventually` take a window, `from` / `until` (default: the whole run)
-- predicate: `equals`, `notEquals`, `min`, `max`, or `near` (with an optional `tolerance`), each against a value or another tag or probe: `"equals": {"tag": "Lane1Out"}`. A 64-bit integer past 2^53 is written as its digits in quotes: `"equals": "117095789334888449"`
+- source: `tag` (a PLC tag by name) or `probe` (`{"count":{…}}` for cargo counts, `{"passed":{"zone":{…}}}` for how many boxes have gone through a place so far, `{"square":{"zone":{…},"heading":30}}` for how far the worst box in a zone is turned off square to a heading in degrees (0 to 45; a spur's rotationY in degrees, checked with `always` + `max`), `{"pose":{"part":"<id>","axis":"x|y|z|yaw"}}` for a part's position, `{"joint":{"part":"<id>","joint":"<name>"}}` for the last value a part's behavior commanded on one of its rig joints (radians or metres), `{"lamp":{"part":"<id>","lamp":"<name>"}}` for whether a part's lamp is lit, checked with `equals: true` or `false`); `count`, `passed` and `square` take `"color": "red"|"green"|"blue"|"#rrggbb"` and `"product": "<the package id of a cargo part>"`
+- timing: `at` (sample once at time *t*), `always` (must hold), `eventually` (must hold at some point), `lasts` (`"lasts": {"min": 2.2, "max": 2.35}`: each time the predicate becomes true it stays true that many seconds, for a step time or a pulse width), or `every` (`"every": {"min": 8, "max": 8.3}`: the time from one time the predicate becomes true to the next, for a cycle time); `always`, `eventually`, `lasts` and `every` take a window, `from` / `until` (default: the whole run)
+- predicate: `equals`, `notEquals`, `min`, `max`, or `near` (with an optional `tolerance`), each against a value or another tag or probe: `"equals": {"tag": "Lane1Out"}`. A 64-bit integer past 2^53 is written as its digits in quotes: `"equals": "117095789334888449"`. A text (a STRING tag) is `{"text": "..."}`, as an input's `value` and after `equals` / `notEquals`: `"equals": {"text": "A-100"}`
 
 Prefer counts that do not depend on WHEN boxes arrive: `passed` with a colour ("no red box ever passed lane 2":
 `always` + `max: 0`), one tag against another ("Sorted1 equals Lane1Out"), a window round the state you mean.
@@ -355,6 +355,12 @@ An exact count at an exact time breaks the moment an unrelated change moves the 
 `npm run test-project -- <folder> --cargo 5,10` lists where every box is at those times, and how far it is tilted.
 
 Optional: `scanMs` (the PLC scan period).
+
+### Operating a part by hand
+
+An E-stop, a guard door or a selector on a machine is not a tag: a person changes it with Use. `uses` sits
+beside `inputs` and does that in a test, one Use of a part at each time. A part that toggles on Use is struck by
+one entry and released by a second: `"uses": [{ "at": 12, "part": "estop1" }, { "at": 15, "part": "estop1" }]`.
 
 ### Failing a device on purpose
 
@@ -424,11 +430,16 @@ not testing your change. It is testing the parts that already worked.
 arrived, accumulated) is far harder to satisfy accidentally than a tag holding the value you just wrote to
 it. A tag check can confirm your program did what your program says; a probe confirms the line did something.
 
+**"Nothing ever passes here" is a `count` check.** `passed` has no value until a body enters its zone, so over a
+lane nothing enters it fails as never appeared: it cannot tell an empty lane from a zone off the path. `count`
+reads 0 in an empty zone, so `{"probe": {"count": {"zone": ...}}, "always": true, "max": 0}` is the check.
+
 **When a test fails, read what happened before changing anything.** The run is deterministic, and
 `npm run test-project -- <folder>` prints, under each failed check, every tag that changed in the 3 s
 before it failed: its value then, and each change with its time (`Stop  FALSE -> 1.517s TRUE`). That is
 usually the cause. `--context <s>` widens or narrows the window; `--trace A,B,C` (or `--trace all`) follows
-tags through the whole run; `--json` gives all of it as data. Decide from it whether the PROGRAM or the
+tags through the whole run (`--between 220,230` prints only that stretch of it); `--json` gives all of it as
+data. Decide from it whether the PROGRAM or the
 TEST is wrong before editing either.
 
 ## Placement, units and conventions
