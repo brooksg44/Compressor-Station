@@ -236,9 +236,10 @@ for k, ux0 in ((1, -2.9), (2, -1.9)):   # each section spans 6 columns, between 
     button(f"u{k}_pb_start", f"U{k} START", "#1f9d3a", ux0, 1.3, U + "PB_Start", f"%IX6.{2 * (k - 1)}", f"Unit {k} START pushbutton")
     button(f"u{k}_pb_stop", f"U{k} STOP", "#cc2222", ux0 + STEP, 1.3, U + "PB_Stop_NC", f"%IX6.{2 * (k - 1) + 1}",
            f"Unit {k} STOP pushbutton (normally closed: FALSE while pressed)", nc=True)
-# stack light on top of the panel, and ESD-2 on a post by the yard gate
+# stack light on top of the panel, centred on its length (the panel box spans x -5.1 to -1.0, top at y 1.8), and
+# ESD-2 on a post by the yard gate
 DEVICES.append(dict(id="stack", pkg="oip.stack-light", name="Station stack light (green online, amber alarm, red ESD or a unit shut down)",
-                    pos=[-0.95, 1.8, PANEL_Z], params={"segments": 3, "value": 0, "tag": "%QW40"}))
+                    pos=[-3.05, 1.8, PANEL_Z], params={"segments": 3, "value": 0, "tag": "%QW40"}))
 io("StackLight", "%QW40", "INT", "stack light bitmask: 1 green online, 2 amber alarm, 4 red ESD or a unit shut down", ("dev", "stack", "tag"))
 estop("esd2", "ESD 2", 13.0, 1.25, "ESD2_PB_NC", "%IX4.3", "ESD-2 emergency shutdown at the yard gate (TRUE while released)", z=5.0 + 0.075 + 0.03)
 
