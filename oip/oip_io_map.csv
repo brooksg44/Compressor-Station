@@ -100,6 +100,7 @@ address,modbus table,modbus address,direction,nautilus tag,type,scale,unit,part,
 %QX6.2,coil,50,PLC writes,U2_L_Alarm,BOOL,,,u2_l_alarm,tag,lamp: unit 2 alarm
 %QX6.3,coil,51,PLC writes,U2_L_Shutdown,BOOL,,,u2_l_shutdown,tag,lamp: unit 2 shut down (locked out until RESET)
 %QX6.4,coil,52,PLC writes,U2_L_Recycle,BOOL,,,u2_l_recycle,tag,lamp: unit 2 anti-surge valve open
+%QX7.0,coil,56,PLC writes,L_SuctionOverride,BOOL,,,l_l_suctionoverride,tag,lamp: suction override (PIC-101 is limiting station load)
 %QW0,holding,0,PLC writes,U1_SpeedRef,REAL,0.1,%,station,u1SpeedRef,Unit 1 power turbine speed reference
 %QW1,holding,1,PLC writes,U1_ASV_CloseDemand,REAL,0.1,%,station,u1RecycleCloseCmd,"Unit 1 anti-surge valve CLOSE demand (100 - % open; 0 = fully open, so the valve fails open)"
 %QW2,holding,2,PLC writes,U2_SpeedRef,REAL,0.1,%,station,u2SpeedRef,Unit 2 power turbine speed reference

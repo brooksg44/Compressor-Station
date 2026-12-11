@@ -101,6 +101,7 @@
   - { name: U2_L_Alarm, role: output, type: BOOL, init: false, desc: "%QX6.2 lamp: unit 2 alarm" }
   - { name: U2_L_Shutdown, role: output, type: BOOL, init: false, desc: "%QX6.3 lamp: unit 2 shut down (locked out until RESET)" }
   - { name: U2_L_Recycle, role: output, type: BOOL, init: false, desc: "%QX6.4 lamp: unit 2 anti-surge valve open" }
+  - { name: L_SuctionOverride, role: output, type: BOOL, init: false, desc: "%QX7.0 lamp: suction override (PIC-101 is limiting station load)" }
   - { name: U1_SpeedRef, role: output, type: REAL, init: 0.0, unit: "%", desc: "%QW0 Unit 1 power turbine speed reference" }
   - { name: U1_ASV_CloseDemand, role: output, type: REAL, init: 0.0, unit: "%", desc: "%QW1 Unit 1 anti-surge valve CLOSE demand (100 - % open; 0 = fully open, so the valve fails open)" }
   - { name: U2_SpeedRef, role: output, type: REAL, init: 0.0, unit: "%", desc: "%QW2 Unit 2 power turbine speed reference" }

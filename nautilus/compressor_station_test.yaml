@@ -350,6 +350,49 @@ tests:
     scans: 3
     expect: { StationLoad: 0.0, LoadSpeed: 70.0, CapacityRecycle: 100.0, U1_SpeedRef: 0.0 }
 
+  - name: suction sagging below its minimum hands the load to PIC-101, lights the lamp, and hands it back
+    # discharge held 50 psi under its 850 setpoint throughout, so PIC-102 always wants more load
+    given: { PT100_Upstream: 700.0, PT101_Suction: 695.0, PT102_Discharge: 800.0, PT103_Mainline: 790.0, ZSO101_SV: true,
+             ZSO102_DV: true }
+    steps:
+      # bring unit 1 to LOADED (each step is checked in "unit 1 starts step by step")
+      - given: { PB_StationStart: true }
+        scans: 1
+      - given: { PB_StationStart: false, U1_PB_Start: true }
+        scans: 3
+      - given: { U1_PB_Start: false, U1_PT_LubeOil: 45.0 }
+        advance: 5.2s
+      - given: { U1_ZSO_USV: true }
+        advance: 10.2s
+      - given: { U1_ZSC_Vent: true, U1_PT_Suction: 690.0 }
+        advance: 2.2s
+      - given: { U1_ZSO_UDV: true, U1_SE_Speed: 25.0 }
+        advance: 8.4s
+      - given: { U1_BE_Flame: true, U1_SE_Speed: 68.0 }
+        scans: 4
+      - given: { U1_SE_Speed: 90.0 }
+        advance: 20.2s
+        expect: { U1_Loaded: true, StationOnline: true }
+      # suction well above 500: PIC-102 has the load and raises it
+      - advance: 30s
+        always:
+          - SuctionOverride = FALSE
+          - L_SuctionOverride = FALSE
+        expect:
+          - StationLoad > 30.0
+      # suction 20 psi under the 500 psig minimum: PIC-101 takes over and cuts the load, discharge still short
+      - given: { PT101_Suction: 480.0 }
+        advance: 10s
+        expect: { SuctionOverride: true, L_SuctionOverride: true }
+      - advance: 20s
+        expect:
+          - SuctionOverride
+          - StationLoad < 20.0
+      # suction recovers: PIC-102 takes the load back and the lamp goes out
+      - given: { PT101_Suction: 690.0 }
+        advance: 30s
+        expect: { SuctionOverride: false, L_SuctionOverride: false }
+
   # ======================= lead/lag (sequence.st) =======================
   - name: in AUTO a ready station starts the lead unit, unit 1 by default
     given: { SS_AutoSequence: true, PT100_Upstream: 700.0, PT101_Suction: 695.0, ZSO101_SV: true }

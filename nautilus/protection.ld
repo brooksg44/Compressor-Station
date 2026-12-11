@@ -147,6 +147,8 @@ LD
     ZSO105_PSV ( L_PSVLifting )
   RUNG l_hi_disch (* high discharge pressure *)
     DischargeHighAlm ( L_HighDischarge )
+  RUNG l_suct_ovr (* suction override: PIC-101 is limiting station load, so discharge may sit below setpoint *)
+    SuctionOverride ( L_SuctionOverride )
   RUNG u1_l_running (* unit 1 in its sequence *)
     U1_Running ( U1_L_Running )
   RUNG u1_l_loaded (* unit 1 loaded *)

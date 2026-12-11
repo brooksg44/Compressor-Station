@@ -110,6 +110,7 @@ tags:
   - { name: U2_L_Alarm, source: oip, table: coil, address: 50, format: bool, writable: true, writeonly: true, rewrite: 100ms }   # %QX6.2
   - { name: U2_L_Shutdown, source: oip, table: coil, address: 51, format: bool, writable: true, writeonly: true, rewrite: 100ms }   # %QX6.3
   - { name: U2_L_Recycle, source: oip, table: coil, address: 52, format: bool, writable: true, writeonly: true, rewrite: 100ms }   # %QX6.4
+  - { name: L_SuctionOverride, source: oip, table: coil, address: 56, format: bool, writable: true, writeonly: true, rewrite: 100ms }   # %QX7.0
   # holding: PLC outputs to OIP (speed and valve demands, panel displays, stack light)
   - { name: U1_SpeedRef, source: oip, table: holding, address: 0, format: int16, scale: 0.1, writable: true, writeonly: true, rewrite: 100ms }   # %QW0
   - { name: U1_ASV_CloseDemand, source: oip, table: holding, address: 1, format: int16, scale: 0.1, writable: true, writeonly: true, rewrite: 100ms }   # %QW1

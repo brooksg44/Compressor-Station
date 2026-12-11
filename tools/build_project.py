@@ -191,6 +191,9 @@ for i, (tag, text, color, desc) in enumerate([
         ("L_PSVLifting", "PSV", "red", "lamp: PSV-105 lifting"),
         ("L_HighDischarge", "HI DISCH", "yellow", "lamp: high discharge pressure")]):
     pilot(f"l_{tag.lower()}", text, color, SX0 + i * STEP, 1.45, tag, f"%QX4.{i}", desc)
+# %QX4 is full, so the ninth station lamp starts %QX7
+pilot("l_l_suctionoverride", "SUCT OVR", "white", SX0 + 8 * STEP, 1.45, "L_SuctionOverride", "%QX7.0",
+      "lamp: suction override (PIC-101 is limiting station load)")
 button("pb_station_start", "STN START", "#1f9d3a", SX0, 1.3, "PB_StationStart", "%IX4.0", "STATION START pushbutton")
 button("pb_station_stop", "STN STOP", "#cc2222", SX0 + STEP, 1.3, "PB_StationStop_NC", "%IX4.1",
        "STATION STOP pushbutton (normally closed: FALSE while pressed)", nc=True)

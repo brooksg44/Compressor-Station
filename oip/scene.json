@@ -1,1249 +1,1309 @@
 {
- "version": 4,
- "units": "metric",
- "plcs": [
-  {
-   "name": "PLC1",
-   "runsOn": "plc",
-   "protocol": "serve",
-   "connect": true
-  }
- ],
- "parts": [
-  {
-   "id": "station",
-   "name": "Compressor Station 410 (two gas-turbine centrifugal units)",
-   "type": "part",
-   "packageId": "user.compressor-station",
-   "position": [
-    0,
-    0,
-    0
-   ],
-   "rotationY": 0,
-   "params": {
-    "title": "COMPRESSOR STATION 410",
-    "u1Plate": "UNIT 1  GT-1 / C-1",
-    "u2Plate": "UNIT 2  GT-2 / C-2",
-    "demandMode": "swing",
-    "demand": 80,
-    "swingLow": 40,
-    "swingHigh": 115,
-    "swingPeriod": 480,
-    "upstreamPsig": 760,
-    "ambientF": 92,
-    "liquidRate": 0.5,
-    "psvSet": 1010,
-    "u1Fault": "none",
-    "u2Fault": "none",
-    "slug": "no",
-    "fanFail": "no",
-    "svOpenCmd": "%QX0.0",
-    "dvOpenCmd": "%QX0.1",
-    "bvCloseCmd": "%QX0.2",
-    "bdvCloseCmd": "%QX0.3",
-    "dumpCmd": "%QX0.4",
-    "fan1Cmd": "%QX0.5",
-    "fan2Cmd": "%QX0.6",
-    "u1LubeCmd": "%QX1.0",
-    "u1UsvOpenCmd": "%QX1.1",
-    "u1UdvOpenCmd": "%QX1.2",
-    "u1VentCloseCmd": "%QX1.3",
-    "u1StarterCmd": "%QX1.4",
-    "u1FuelCmd": "%QX1.5",
-    "u1IgnitorCmd": "%QX1.6",
-    "u1SpeedRef": "%QW0",
-    "u1RecycleCloseCmd": "%QW1",
-    "u2LubeCmd": "%QX2.0",
-    "u2UsvOpenCmd": "%QX2.1",
-    "u2UdvOpenCmd": "%QX2.2",
-    "u2VentCloseCmd": "%QX2.3",
-    "u2StarterCmd": "%QX2.4",
-    "u2FuelCmd": "%QX2.5",
-    "u2IgnitorCmd": "%QX2.6",
-    "u2SpeedRef": "%QW2",
-    "u2RecycleCloseCmd": "%QW3",
-    "svOpen": "%IX0.0",
-    "svClosed": "%IX0.1",
-    "dvOpen": "%IX0.2",
-    "dvClosed": "%IX0.3",
-    "bvOpen": "%IX0.4",
-    "bvClosed": "%IX0.5",
-    "bdvClosed": "%IX0.6",
-    "lshh": "%IX0.7",
-    "psvOpen": "%IX1.0",
-    "u1UsvOpen": "%IX2.0",
-    "u1UsvClosed": "%IX2.1",
-    "u1UdvOpen": "%IX2.2",
-    "u1UdvClosed": "%IX2.3",
-    "u1VentClosed": "%IX2.4",
-    "u1Flame": "%IX2.5",
-    "u2UsvOpen": "%IX3.0",
-    "u2UsvClosed": "%IX3.1",
-    "u2UdvOpen": "%IX3.2",
-    "u2UdvClosed": "%IX3.3",
-    "u2VentClosed": "%IX3.4",
-    "u2Flame": "%IX3.5",
-    "pt100": "%IW0",
-    "pt101": "%IW1",
-    "pt102": "%IW2",
-    "pt103": "%IW3",
-    "ft104": "%IW4",
-    "tt105": "%IW5",
-    "lt110": "%IW6",
-    "ft106": "%IW7",
-    "u1Speed": "%IW10",
-    "u1Flow": "%IW11",
-    "u1Ps": "%IW12",
-    "u1Pd": "%IW13",
-    "u1Td": "%IW14",
-    "u1Vib": "%IW15",
-    "u1Lube": "%IW16",
-    "u1T5": "%IW17",
-    "u1RecyclePos": "%IW18",
-    "u2Speed": "%IW20",
-    "u2Flow": "%IW21",
-    "u2Ps": "%IW22",
-    "u2Pd": "%IW23",
-    "u2Td": "%IW24",
-    "u2Vib": "%IW25",
-    "u2Lube": "%IW26",
-    "u2T5": "%IW27",
-    "u2RecyclePos": "%IW28"
-   }
-  },
-  {
-   "id": "panel",
-   "name": "Station control panel",
-   "type": "part",
-   "packageId": "oip.shape",
-   "position": [
-    -3.05,
-    0,
-    6.6
-   ],
-   "rotationY": 0,
-   "params": {
-    "shape": "box",
-    "length": 4.1,
-    "width": 0.15,
-    "height": 1.8,
-    "sides": 20,
-    "color": "#4f5b66",
-    "solid": true
-   }
-  },
-  {
-   "id": "panel_div1",
-   "name": "Panel divider (station | unit 1)",
-   "type": "part",
-   "packageId": "oip.shape",
-   "position": [
-    -3.0,
-    0.9,
-    6.68
-   ],
-   "rotationY": 0,
-   "params": {
-    "shape": "box",
-    "length": 0.03,
-    "width": 0.01,
-    "height": 0.85,
-    "sides": 20,
-    "color": "#d0d4d8",
-    "solid": false
-   }
-  },
-  {
-   "id": "panel_div2",
-   "name": "Panel divider (unit 1 | unit 2)",
-   "type": "part",
-   "packageId": "oip.shape",
-   "position": [
-    -1.99,
-    0.9,
-    6.68
-   ],
-   "rotationY": 0,
-   "params": {
-    "shape": "box",
-    "length": 0.03,
-    "width": 0.01,
-    "height": 0.85,
-    "sides": 20,
-    "color": "#d0d4d8",
-    "solid": false
-   }
-  },
-  {
-   "id": "esd2_post",
-   "name": "ESD-2 post at the yard gate",
-   "type": "part",
-   "packageId": "oip.shape",
-   "position": [
-    13.0,
-    0,
-    5.0
-   ],
-   "rotationY": 0,
-   "params": {
-    "shape": "box",
-    "length": 0.25,
-    "width": 0.15,
-    "height": 1.4,
-    "sides": 20,
-    "color": "#e3b20f",
-    "solid": true
-   }
-  },
-  {
-   "id": "d_d_suction",
-   "name": "panel display: station suction pressure",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.86,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "SUCT PSIG",
-    "decimals": 0,
-    "tag": "%QW10"
-   }
-  },
-  {
-   "id": "d_d_discharge",
-   "name": "panel display: station discharge pressure",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.72,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "DISCH PSIG",
-    "decimals": 0,
-    "tag": "%QW11"
-   }
-  },
-  {
-   "id": "d_d_mainline",
-   "name": "panel display: downstream mainline pressure",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.58,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "LINE PSIG",
-    "decimals": 0,
-    "tag": "%QW12"
-   }
-  },
-  {
-   "id": "d_d_flow",
-   "name": "panel display: station throughput",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.44,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "FLOW MMSCFD",
-    "decimals": 0,
-    "tag": "%QW13"
-   }
-  },
-  {
-   "id": "d_d_dischtemp",
-   "name": "panel display: station discharge temperature",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.3,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "DISCH F",
-    "decimals": 0,
-    "tag": "%QW14"
-   }
-  },
-  {
-   "id": "d_d_setpoint",
-   "name": "panel display: discharge pressure setpoint",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.16,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "DISCH SP",
-    "decimals": 0,
-    "tag": "%QW15"
-   }
-  },
-  {
-   "id": "d_d_scrubber",
-   "name": "panel display: scrubber level",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -4.02,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "SCRUB %",
-    "decimals": 0,
-    "tag": "%QW16"
-   }
-  },
-  {
-   "id": "d_d_stationstate",
-   "name": "panel display: station state (0 down, 1 pressurizing, 2 ready, 3 online, 4 stopping, 9 ESD)",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -3.88,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "STATION",
-    "decimals": 0,
-    "tag": "%QW17"
-   }
-  },
-  {
-   "id": "d_stationstate_text",
-   "name": "panel display: station state name (decodes %QW17)",
-   "type": "part",
-   "packageId": "user.step-display",
-   "position": [
-    -3.88,
-    1.556,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "states": "0=DOWN;1=PRESSURIZING;2=READY;3=ONLINE;4=STOPPING;9=ESD",
-    "tag": "%QW17"
-   }
-  },
-  {
-   "id": "l_l_stationonline",
-   "name": "lamp: station online (a unit is loaded)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.86,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "ONLINE",
-    "color": "green",
-    "tag": "%QX4.0"
-   }
-  },
-  {
-   "id": "l_l_esd",
-   "name": "lamp: station ESD",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.72,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "ESD",
-    "color": "red",
-    "tag": "%QX4.1"
-   }
-  },
-  {
-   "id": "l_l_gasdetected",
-   "name": "lamp: combustible gas detected",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.58,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "GAS",
-    "color": "yellow",
-    "tag": "%QX4.2"
-   }
-  },
-  {
-   "id": "l_l_firedetected",
-   "name": "lamp: fire detected",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.44,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "FIRE",
-    "color": "red",
-    "tag": "%QX4.3"
-   }
-  },
-  {
-   "id": "l_l_scrubberhigh",
-   "name": "lamp: scrubber high level",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.3,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "SCRUB HI",
-    "color": "yellow",
-    "tag": "%QX4.4"
-   }
-  },
-  {
-   "id": "l_l_bypassopen",
-   "name": "lamp: station bypass open",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.16,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "BYPASS",
-    "color": "white",
-    "tag": "%QX4.5"
-   }
-  },
-  {
-   "id": "l_l_psvlifting",
-   "name": "lamp: PSV-105 lifting",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -4.02,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "PSV",
-    "color": "red",
-    "tag": "%QX4.6"
-   }
-  },
-  {
-   "id": "l_l_highdischarge",
-   "name": "lamp: high discharge pressure",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -3.88,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "HI DISCH",
-    "color": "yellow",
-    "tag": "%QX4.7"
-   }
-  },
-  {
-   "id": "pb_station_start",
-   "name": "STATION START pushbutton",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.86,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "STN START",
-    "buttonColor": "#1f9d3a",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.0",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "pb_station_stop",
-   "name": "STATION STOP pushbutton (normally closed: FALSE while pressed)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.72,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "STN STOP",
-    "buttonColor": "#cc2222",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": true,
-    "lampSource": "press",
-    "tag": "%IX4.1",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "pb_reset",
-   "name": "RESET pushbutton (ESD and unit trips)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.58,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "RESET",
-    "buttonColor": "#2255cc",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.4",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "pb_sp_up",
-   "name": "discharge setpoint +10 psi",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.44,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "SP +10",
-    "buttonColor": "#e8e8e8",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.5",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "pb_sp_down",
-   "name": "discharge setpoint -10 psi",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.3,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "SP -10",
-    "buttonColor": "#e8e8e8",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.6",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "ss_lead",
-   "name": "lead unit selector (TRUE = unit 2 leads)",
-   "type": "part",
-   "packageId": "user.selector-switch",
-   "position": [
-    -4.86,
-    1.13,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "leftText": "LEAD U1",
-    "rightText": "LEAD U2",
-    "right": false,
-    "leftTag": "",
-    "rightTag": "%IX5.1"
-   }
-  },
-  {
-   "id": "ss_auto",
-   "name": "lead/lag selector (TRUE = AUTO sequencing)",
-   "type": "part",
-   "packageId": "user.selector-switch",
-   "position": [
-    -4.72,
-    1.13,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "leftText": "MAN",
-    "rightText": "AUTO",
-    "right": true,
-    "leftTag": "",
-    "rightTag": "%IX5.2"
-   }
-  },
-  {
-   "id": "gd201",
-   "name": "GD-201 combustible gas detector at 40 % LEL (the selector stands in for it: GAS = detected)",
-   "type": "part",
-   "packageId": "user.selector-switch",
-   "position": [
-    -4.44,
-    1.13,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "leftText": "NORMAL",
-    "rightText": "GAS",
-    "right": false,
-    "leftTag": "",
-    "rightTag": "%IX4.7"
-   }
-  },
-  {
-   "id": "fd202",
-   "name": "FD-202 UV/IR flame detector in the compressor building (the selector stands in for it: FIRE = detected)",
-   "type": "part",
-   "packageId": "user.selector-switch",
-   "position": [
-    -4.3,
-    1.13,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "leftText": "NORMAL",
-    "rightText": "FIRE",
-    "right": false,
-    "leftTag": "",
-    "rightTag": "%IX5.0"
-   }
-  },
-  {
-   "id": "esd1",
-   "name": "ESD-1 station emergency shutdown, panel (TRUE while released)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -4.02,
-    1.13,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": true,
-    "text": "ESD 1",
-    "buttonColor": "#b3140f",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.2",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "u1_d_speed",
-   "name": "panel display: unit 1 speed",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -2.9,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U1 SPEED %",
-    "decimals": 0,
-    "tag": "%QW20"
-   }
-  },
-  {
-   "id": "u1_d_asv",
-   "name": "panel display: unit 1 anti-surge valve position",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -2.76,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U1 ASV %",
-    "decimals": 0,
-    "tag": "%QW21"
-   }
-  },
-  {
-   "id": "u1_d_margin",
-   "name": "panel display: unit 1 surge margin",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -2.62,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U1 MARGIN %",
-    "decimals": 0,
-    "tag": "%QW22"
-   }
-  },
-  {
-   "id": "u1_d_step",
-   "name": "panel display: unit 1 start/stop sequence step",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -2.48,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U1 STEP",
-    "decimals": 0,
-    "tag": "%QW23"
-   }
-  },
-  {
-   "id": "u1_d_steptext",
-   "name": "panel display: unit 1 sequence step name (decodes %QW23)",
-   "type": "part",
-   "packageId": "user.step-display",
-   "position": [
-    -2.48,
-    1.556,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "states": "0=STOPPED;1=PRELUBE;2=PURGE;3=PRESSURIZE;4=OPEN_DISCHARGE;5=CRANK;6=IGNITE;7=ACCELERATE;8=WARMUP;9=LOADED_STEP;10=UNLOAD;11=COOLDOWN;12=RUNDOWN;13=POSTLUBE;20=SHUTDOWN",
-    "tag": "%QW23"
-   }
-  },
-  {
-   "id": "u1_d_firstout",
-   "name": "panel display: unit 1 first-out shutdown code",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -2.2,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U1 1ST OUT",
-    "decimals": 0,
-    "tag": "%QW24"
-   }
-  },
-  {
-   "id": "u1_d_firstouttext",
-   "name": "panel display: unit 1 first-out cause name (decodes %QW24)",
-   "type": "part",
-   "packageId": "user.step-display",
-   "position": [
-    -2.2,
-    1.556,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "states": "0=FO_NONE;1=FO_ESD;2=FO_VIB;3=FO_LUBE;4=FO_T5;5=FO_OVERSPEED;6=FO_FLAME;7=FO_SCRUBBER;8=FO_PSH;9=FO_TSH;10=FO_START",
-    "tag": "%QW24"
-   }
-  },
-  {
-   "id": "u1_l_running",
-   "name": "lamp: unit 1 running (in its start/stop sequence)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -2.9,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "RUNNING",
-    "color": "green",
-    "tag": "%QX5.0"
-   }
-  },
-  {
-   "id": "u1_l_loaded",
-   "name": "lamp: unit 1 loaded (on the line)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -2.76,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "LOADED",
-    "color": "blue",
-    "tag": "%QX5.1"
-   }
-  },
-  {
-   "id": "u1_l_alarm",
-   "name": "lamp: unit 1 alarm",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -2.62,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "ALARM",
-    "color": "yellow",
-    "tag": "%QX5.2"
-   }
-  },
-  {
-   "id": "u1_l_shutdown",
-   "name": "lamp: unit 1 shut down (locked out until RESET)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -2.48,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "SHUTDOWN",
-    "color": "red",
-    "tag": "%QX5.3"
-   }
-  },
-  {
-   "id": "u1_l_recycle",
-   "name": "lamp: unit 1 anti-surge valve open",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -2.34,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "RECYCLE",
-    "color": "white",
-    "tag": "%QX5.4"
-   }
-  },
-  {
-   "id": "u1_pb_start",
-   "name": "Unit 1 START pushbutton",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -2.9,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "U1 START",
-    "buttonColor": "#1f9d3a",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX6.0",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "u1_pb_stop",
-   "name": "Unit 1 STOP pushbutton (normally closed: FALSE while pressed)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -2.76,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "U1 STOP",
-    "buttonColor": "#cc2222",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": true,
-    "lampSource": "press",
-    "tag": "%IX6.1",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "u2_d_speed",
-   "name": "panel display: unit 2 speed",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -1.9,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U2 SPEED %",
-    "decimals": 0,
-    "tag": "%QW30"
-   }
-  },
-  {
-   "id": "u2_d_asv",
-   "name": "panel display: unit 2 anti-surge valve position",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -1.76,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U2 ASV %",
-    "decimals": 0,
-    "tag": "%QW31"
-   }
-  },
-  {
-   "id": "u2_d_margin",
-   "name": "panel display: unit 2 surge margin",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -1.62,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U2 MARGIN %",
-    "decimals": 0,
-    "tag": "%QW32"
-   }
-  },
-  {
-   "id": "u2_d_step",
-   "name": "panel display: unit 2 start/stop sequence step",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -1.48,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U2 STEP",
-    "decimals": 0,
-    "tag": "%QW33"
-   }
-  },
-  {
-   "id": "u2_d_steptext",
-   "name": "panel display: unit 2 sequence step name (decodes %QW33)",
-   "type": "part",
-   "packageId": "user.step-display",
-   "position": [
-    -1.48,
-    1.556,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "states": "0=STOPPED;1=PRELUBE;2=PURGE;3=PRESSURIZE;4=OPEN_DISCHARGE;5=CRANK;6=IGNITE;7=ACCELERATE;8=WARMUP;9=LOADED_STEP;10=UNLOAD;11=COOLDOWN;12=RUNDOWN;13=POSTLUBE;20=SHUTDOWN",
-    "tag": "%QW33"
-   }
-  },
-  {
-   "id": "u2_d_firstout",
-   "name": "panel display: unit 2 first-out shutdown code",
-   "type": "part",
-   "packageId": "user.digital-display",
-   "position": [
-    -1.2,
-    1.6,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "U2 1ST OUT",
-    "decimals": 0,
-    "tag": "%QW34"
-   }
-  },
-  {
-   "id": "u2_d_firstouttext",
-   "name": "panel display: unit 2 first-out cause name (decodes %QW34)",
-   "type": "part",
-   "packageId": "user.step-display",
-   "position": [
-    -1.2,
-    1.556,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "states": "0=FO_NONE;1=FO_ESD;2=FO_VIB;3=FO_LUBE;4=FO_T5;5=FO_OVERSPEED;6=FO_FLAME;7=FO_SCRUBBER;8=FO_PSH;9=FO_TSH;10=FO_START",
-    "tag": "%QW34"
-   }
-  },
-  {
-   "id": "u2_l_running",
-   "name": "lamp: unit 2 running (in its start/stop sequence)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -1.9,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "RUNNING",
-    "color": "green",
-    "tag": "%QX6.0"
-   }
-  },
-  {
-   "id": "u2_l_loaded",
-   "name": "lamp: unit 2 loaded (on the line)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -1.76,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "LOADED",
-    "color": "blue",
-    "tag": "%QX6.1"
-   }
-  },
-  {
-   "id": "u2_l_alarm",
-   "name": "lamp: unit 2 alarm",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -1.62,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "ALARM",
-    "color": "yellow",
-    "tag": "%QX6.2"
-   }
-  },
-  {
-   "id": "u2_l_shutdown",
-   "name": "lamp: unit 2 shut down (locked out until RESET)",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -1.48,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "SHUTDOWN",
-    "color": "red",
-    "tag": "%QX6.3"
-   }
-  },
-  {
-   "id": "u2_l_recycle",
-   "name": "lamp: unit 2 anti-surge valve open",
-   "type": "part",
-   "packageId": "user.pilot-light",
-   "position": [
-    -1.34,
-    1.45,
-    6.675
-   ],
-   "rotationY": 0,
-   "params": {
-    "text": "RECYCLE",
-    "color": "white",
-    "tag": "%QX6.4"
-   }
-  },
-  {
-   "id": "u2_pb_start",
-   "name": "Unit 2 START pushbutton",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -1.9,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "U2 START",
-    "buttonColor": "#1f9d3a",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX6.2",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "u2_pb_stop",
-   "name": "Unit 2 STOP pushbutton (normally closed: FALSE while pressed)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    -1.76,
-    1.3,
-    6.705
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": false,
-    "text": "U2 STOP",
-    "buttonColor": "#cc2222",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": true,
-    "lampSource": "press",
-    "tag": "%IX6.3",
-    "lampTag": ""
-   }
-  },
-  {
-   "id": "stack",
-   "name": "Station stack light (green online, amber alarm, red ESD or a unit shut down)",
-   "type": "part",
-   "packageId": "oip.stack-light",
-   "position": [
-    -0.95,
-    1.8,
-    6.6
-   ],
-   "rotationY": 0,
-   "params": {
-    "segments": 3,
-    "value": 0,
-    "tag": "%QW40"
-   }
-  },
-  {
-   "id": "esd2",
-   "name": "ESD-2 emergency shutdown at the yard gate (TRUE while released)",
-   "type": "part",
-   "packageId": "oip.push-button",
-   "position": [
-    13.0,
-    1.25,
-    5.105
-   ],
-   "rotationY": 0,
-   "params": {
-    "emergencyStop": true,
-    "text": "ESD 2",
-    "buttonColor": "#b3140f",
-    "momentary": true,
-    "startPressed": false,
-    "startStruck": false,
-    "normallyClosed": false,
-    "lampSource": "press",
-    "tag": "%IX4.3",
-    "lampTag": ""
-   }
-  }
- ]
+  "version": 4,
+  "parts": [
+    {
+      "id": "station",
+      "name": "Compressor Station 410 (two gas-turbine centrifugal units)",
+      "type": "part",
+      "packageId": "user.compressor-station",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "title": "COMPRESSOR STATION 410",
+        "u1Plate": "UNIT 1  GT-1 / C-1",
+        "u2Plate": "UNIT 2  GT-2 / C-2",
+        "svPlate": "SV-101",
+        "dvPlate": "DV-102",
+        "bvPlate": "BV-103 BYPASS",
+        "bdvPlate": "BDV-104",
+        "lvPlate": "LV-110",
+        "psvPlate": "PSV-105",
+        "scrPlate": "V-110 SCRUBBER",
+        "acPlate": "E-301 AFTERCOOLER",
+        "bdStackPlate": "BLOWDOWN",
+        "u1asvPlate": "ASV-1",
+        "u2asvPlate": "ASV-2",
+        "upPlate": "FROM UPSTREAM STATION",
+        "dnPlate": "TO DOWNSTREAM / CITY GATE",
+        "demandMode": "swing",
+        "demand": 80,
+        "swingLow": 40,
+        "swingHigh": 115,
+        "swingPeriod": 480,
+        "upstreamPsig": 760,
+        "ambientF": 92,
+        "liquidRate": 0.5,
+        "psvSet": 1010,
+        "u1Fault": "none",
+        "u2Fault": "none",
+        "slug": "no",
+        "fanFail": "no",
+        "bdv2Lbl": "BDV-104B",
+        "u1usvLbl": "USV-1",
+        "u1chkLbl": "CHECK",
+        "u1udvLbl": "UDV-1",
+        "u1vntLbl": "UBV-1 CASE VENT",
+        "u1lubeLbl": "LUBE OIL PUMP",
+        "u1startLbl": "STARTER",
+        "u1stackLbl": "EXHAUST STACK",
+        "u1compLbl": "C-1 COMPRESSOR",
+        "u1coupLbl": "COUPLING",
+        "u1gpLbl": "GT-1 GAS PRODUCER",
+        "u1combLbl": "COMBUSTOR / IGNITOR",
+        "u1ptLbl": "POWER TURBINE",
+        "u2usvLbl": "USV-2",
+        "u2chkLbl": "CHECK",
+        "u2udvLbl": "UDV-2",
+        "u2vntLbl": "UBV-2 CASE VENT",
+        "u2lubeLbl": "LUBE OIL PUMP",
+        "u2startLbl": "STARTER",
+        "u2stackLbl": "EXHAUST STACK",
+        "u2compLbl": "C-2 COMPRESSOR",
+        "u2coupLbl": "COUPLING",
+        "u2gpLbl": "GT-2 GAS PRODUCER",
+        "u2combLbl": "COMBUSTOR / IGNITOR",
+        "u2ptLbl": "POWER TURBINE",
+        "condLbl": "CONDENSATE TANK",
+        "lgLbl": "LG-110",
+        "lshhLbl": "LSHH-110",
+        "fan1Lbl": "FAN-1",
+        "fan2Lbl": "FAN-2",
+        "svOpenCmd": "%QX0.0",
+        "dvOpenCmd": "%QX0.1",
+        "bvCloseCmd": "%QX0.2",
+        "bdvCloseCmd": "%QX0.3",
+        "dumpCmd": "%QX0.4",
+        "fan1Cmd": "%QX0.5",
+        "fan2Cmd": "%QX0.6",
+        "svOpen": "%IX0.0",
+        "svClosed": "%IX0.1",
+        "dvOpen": "%IX0.2",
+        "dvClosed": "%IX0.3",
+        "bvOpen": "%IX0.4",
+        "bvClosed": "%IX0.5",
+        "bdvClosed": "%IX0.6",
+        "lshh": "%IX0.7",
+        "psvOpen": "%IX1.0",
+        "pt100": "%IW0",
+        "pt101": "%IW1",
+        "pt102": "%IW2",
+        "pt103": "%IW3",
+        "ft104": "%IW4",
+        "tt105": "%IW5",
+        "lt110": "%IW6",
+        "ft106": "%IW7",
+        "u1LubeCmd": "%QX1.0",
+        "u1UsvOpenCmd": "%QX1.1",
+        "u1UdvOpenCmd": "%QX1.2",
+        "u1VentCloseCmd": "%QX1.3",
+        "u1StarterCmd": "%QX1.4",
+        "u1FuelCmd": "%QX1.5",
+        "u1IgnitorCmd": "%QX1.6",
+        "u1SpeedRef": "%QW0",
+        "u1RecycleCloseCmd": "%QW1",
+        "u1UsvOpen": "%IX2.0",
+        "u1UsvClosed": "%IX2.1",
+        "u1UdvOpen": "%IX2.2",
+        "u1UdvClosed": "%IX2.3",
+        "u1VentClosed": "%IX2.4",
+        "u1Flame": "%IX2.5",
+        "u1Speed": "%IW10",
+        "u1Flow": "%IW11",
+        "u1Ps": "%IW12",
+        "u1Pd": "%IW13",
+        "u1Td": "%IW14",
+        "u1Vib": "%IW15",
+        "u1Lube": "%IW16",
+        "u1T5": "%IW17",
+        "u1RecyclePos": "%IW18",
+        "u2LubeCmd": "%QX2.0",
+        "u2UsvOpenCmd": "%QX2.1",
+        "u2UdvOpenCmd": "%QX2.2",
+        "u2VentCloseCmd": "%QX2.3",
+        "u2StarterCmd": "%QX2.4",
+        "u2FuelCmd": "%QX2.5",
+        "u2IgnitorCmd": "%QX2.6",
+        "u2SpeedRef": "%QW2",
+        "u2RecycleCloseCmd": "%QW3",
+        "u2UsvOpen": "%IX3.0",
+        "u2UsvClosed": "%IX3.1",
+        "u2UdvOpen": "%IX3.2",
+        "u2UdvClosed": "%IX3.3",
+        "u2VentClosed": "%IX3.4",
+        "u2Flame": "%IX3.5",
+        "u2Speed": "%IW20",
+        "u2Flow": "%IW21",
+        "u2Ps": "%IW22",
+        "u2Pd": "%IW23",
+        "u2Td": "%IW24",
+        "u2Vib": "%IW25",
+        "u2Lube": "%IW26",
+        "u2T5": "%IW27",
+        "u2RecyclePos": "%IW28"
+      }
+    },
+    {
+      "id": "panel",
+      "name": "Station control panel",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        -3.05,
+        0,
+        6.6
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 4.1,
+        "width": 0.15,
+        "height": 1.8,
+        "sides": 20,
+        "color": "#4f5b66",
+        "solid": true
+      }
+    },
+    {
+      "id": "panel_div1",
+      "name": "Panel divider (station | unit 1)",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        -3,
+        0.9,
+        6.68
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.03,
+        "width": 0.02,
+        "height": 0.85,
+        "sides": 20,
+        "color": "#d0d4d8",
+        "solid": false
+      }
+    },
+    {
+      "id": "panel_div2",
+      "name": "Panel divider (unit 1 | unit 2)",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        -1.99,
+        0.9,
+        6.68
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.03,
+        "width": 0.02,
+        "height": 0.85,
+        "sides": 20,
+        "color": "#d0d4d8",
+        "solid": false
+      }
+    },
+    {
+      "id": "esd2_post",
+      "name": "ESD-2 post at the yard gate",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        13,
+        0,
+        5
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.25,
+        "width": 0.15,
+        "height": 1.4,
+        "sides": 20,
+        "color": "#e3b20f",
+        "solid": true
+      }
+    },
+    {
+      "id": "d_d_suction",
+      "name": "panel display: station suction pressure",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.86,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SUCT PSIG",
+        "decimals": 0,
+        "tag": "%QW10"
+      }
+    },
+    {
+      "id": "d_d_discharge",
+      "name": "panel display: station discharge pressure",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.72,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "DISCH PSIG",
+        "decimals": 0,
+        "tag": "%QW11"
+      }
+    },
+    {
+      "id": "d_d_mainline",
+      "name": "panel display: downstream mainline pressure",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.58,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "LINE PSIG",
+        "decimals": 0,
+        "tag": "%QW12"
+      }
+    },
+    {
+      "id": "d_d_flow",
+      "name": "panel display: station throughput",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.44,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "FLOW MMSCFD",
+        "decimals": 0,
+        "tag": "%QW13"
+      }
+    },
+    {
+      "id": "d_d_dischtemp",
+      "name": "panel display: station discharge temperature",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.3,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "DISCH F",
+        "decimals": 0,
+        "tag": "%QW14"
+      }
+    },
+    {
+      "id": "d_d_setpoint",
+      "name": "panel display: discharge pressure setpoint",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.16,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "DISCH SP",
+        "decimals": 0,
+        "tag": "%QW15"
+      }
+    },
+    {
+      "id": "d_d_scrubber",
+      "name": "panel display: scrubber level",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -4.02,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SCRUB %",
+        "decimals": 0,
+        "tag": "%QW16"
+      }
+    },
+    {
+      "id": "d_d_stationstate",
+      "name": "panel display: station state (0 down, 1 pressurizing, 2 ready, 3 online, 4 stopping, 9 ESD)",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -3.88,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "STATION",
+        "decimals": 0,
+        "tag": "%QW17"
+      }
+    },
+    {
+      "id": "d_stationstate_text",
+      "name": "panel display: station state name (decodes %QW17)",
+      "type": "part",
+      "packageId": "user.step-display",
+      "position": [
+        -3.88,
+        1.556,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "states": "0=DOWN;1=PRESSURIZING;2=READY;3=ONLINE;4=STOPPING;9=ESD",
+        "tag": "%QW17"
+      }
+    },
+    {
+      "id": "l_l_stationonline",
+      "name": "lamp: station online (a unit is loaded)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.86,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "ONLINE",
+        "color": "green",
+        "tag": "%QX4.0"
+      }
+    },
+    {
+      "id": "l_l_esd",
+      "name": "lamp: station ESD",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.72,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "ESD",
+        "color": "red",
+        "tag": "%QX4.1"
+      }
+    },
+    {
+      "id": "l_l_gasdetected",
+      "name": "lamp: combustible gas detected",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.58,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "GAS",
+        "color": "yellow",
+        "tag": "%QX4.2"
+      }
+    },
+    {
+      "id": "l_l_firedetected",
+      "name": "lamp: fire detected",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.44,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "FIRE",
+        "color": "red",
+        "tag": "%QX4.3"
+      }
+    },
+    {
+      "id": "l_l_scrubberhigh",
+      "name": "lamp: scrubber high level",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.3,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SCRUB HI",
+        "color": "yellow",
+        "tag": "%QX4.4"
+      }
+    },
+    {
+      "id": "l_l_bypassopen",
+      "name": "lamp: station bypass open",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.16,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "BYPASS",
+        "color": "white",
+        "tag": "%QX4.5"
+      }
+    },
+    {
+      "id": "l_l_psvlifting",
+      "name": "lamp: PSV-105 lifting",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -4.02,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "PSV",
+        "color": "red",
+        "tag": "%QX4.6"
+      }
+    },
+    {
+      "id": "l_l_highdischarge",
+      "name": "lamp: high discharge pressure",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -3.88,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "HI DISCH",
+        "color": "yellow",
+        "tag": "%QX4.7"
+      }
+    },
+    {
+      "id": "l_l_suctionoverride",
+      "name": "lamp: suction override (PIC-101 is limiting station load)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -3.74,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SUCT OVR",
+        "color": "white",
+        "tag": "%QX7.0"
+      }
+    },
+    {
+      "id": "pb_station_start",
+      "name": "STATION START pushbutton",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.86,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "STN START",
+        "buttonColor": "#1f9d3a",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.0",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pb_station_stop",
+      "name": "STATION STOP pushbutton (normally closed: FALSE while pressed)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.72,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "STN STOP",
+        "buttonColor": "#cc2222",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": true,
+        "lampSource": "press",
+        "tag": "%IX4.1",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pb_reset",
+      "name": "RESET pushbutton (ESD and unit trips)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.58,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "RESET",
+        "buttonColor": "#2255cc",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.4",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pb_sp_up",
+      "name": "discharge setpoint +10 psi",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.44,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "SP +10",
+        "buttonColor": "#e8e8e8",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.5",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pb_sp_down",
+      "name": "discharge setpoint -10 psi",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.3,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "SP -10",
+        "buttonColor": "#e8e8e8",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.6",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "ss_lead",
+      "name": "lead unit selector (TRUE = unit 2 leads)",
+      "type": "part",
+      "packageId": "user.selector-switch",
+      "position": [
+        -4.86,
+        1.13,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "leftText": "LEAD U1",
+        "rightText": "LEAD U2",
+        "right": false,
+        "leftTag": "",
+        "rightTag": "%IX5.1"
+      }
+    },
+    {
+      "id": "ss_auto",
+      "name": "lead/lag selector (TRUE = AUTO sequencing)",
+      "type": "part",
+      "packageId": "user.selector-switch",
+      "position": [
+        -4.72,
+        1.13,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "leftText": "MAN",
+        "rightText": "AUTO",
+        "right": true,
+        "leftTag": "",
+        "rightTag": "%IX5.2"
+      }
+    },
+    {
+      "id": "gd201",
+      "name": "GD-201 combustible gas detector at 40 % LEL (the selector stands in for it: GAS = detected)",
+      "type": "part",
+      "packageId": "user.selector-switch",
+      "position": [
+        -4.44,
+        1.13,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "leftText": "NORMAL",
+        "rightText": "GAS",
+        "right": false,
+        "leftTag": "",
+        "rightTag": "%IX4.7"
+      }
+    },
+    {
+      "id": "fd202",
+      "name": "FD-202 UV/IR flame detector in the compressor building (the selector stands in for it: FIRE = detected)",
+      "type": "part",
+      "packageId": "user.selector-switch",
+      "position": [
+        -4.3,
+        1.13,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "leftText": "NORMAL",
+        "rightText": "FIRE",
+        "right": false,
+        "leftTag": "",
+        "rightTag": "%IX5.0"
+      }
+    },
+    {
+      "id": "esd1",
+      "name": "ESD-1 station emergency shutdown, panel (TRUE while released)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -4.02,
+        1.13,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": true,
+        "text": "ESD 1",
+        "buttonColor": "#b3140f",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.2",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "u1_d_speed",
+      "name": "panel display: unit 1 speed",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -2.9,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U1 SPEED %",
+        "decimals": 0,
+        "tag": "%QW20"
+      }
+    },
+    {
+      "id": "u1_d_asv",
+      "name": "panel display: unit 1 anti-surge valve position",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -2.76,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U1 ASV %",
+        "decimals": 0,
+        "tag": "%QW21"
+      }
+    },
+    {
+      "id": "u1_d_margin",
+      "name": "panel display: unit 1 surge margin",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -2.62,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U1 MARGIN %",
+        "decimals": 0,
+        "tag": "%QW22"
+      }
+    },
+    {
+      "id": "u1_d_step",
+      "name": "panel display: unit 1 start/stop sequence step",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -2.48,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U1 STEP",
+        "decimals": 0,
+        "tag": "%QW23"
+      }
+    },
+    {
+      "id": "u1_d_steptext",
+      "name": "panel display: unit 1 sequence step name (decodes %QW23)",
+      "type": "part",
+      "packageId": "user.step-display",
+      "position": [
+        -2.48,
+        1.556,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "states": "0=STOPPED;1=PRELUBE;2=PURGE;3=PRESSURIZE;4=OPEN_DISCHARGE;5=CRANK;6=IGNITE;7=ACCELERATE;8=WARMUP;9=LOADED_STEP;10=UNLOAD;11=COOLDOWN;12=RUNDOWN;13=POSTLUBE;20=SHUTDOWN",
+        "tag": "%QW23"
+      }
+    },
+    {
+      "id": "u1_d_firstout",
+      "name": "panel display: unit 1 first-out shutdown code",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -2.2,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U1 1ST OUT",
+        "decimals": 0,
+        "tag": "%QW24"
+      }
+    },
+    {
+      "id": "u1_d_firstouttext",
+      "name": "panel display: unit 1 first-out cause name (decodes %QW24)",
+      "type": "part",
+      "packageId": "user.step-display",
+      "position": [
+        -2.2,
+        1.556,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "states": "0=FO_NONE;1=FO_ESD;2=FO_VIB;3=FO_LUBE;4=FO_T5;5=FO_OVERSPEED;6=FO_FLAME;7=FO_SCRUBBER;8=FO_PSH;9=FO_TSH;10=FO_START",
+        "tag": "%QW24"
+      }
+    },
+    {
+      "id": "u1_l_running",
+      "name": "lamp: unit 1 running (in its start/stop sequence)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -2.9,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "RUNNING",
+        "color": "green",
+        "tag": "%QX5.0"
+      }
+    },
+    {
+      "id": "u1_l_loaded",
+      "name": "lamp: unit 1 loaded (on the line)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -2.76,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "LOADED",
+        "color": "blue",
+        "tag": "%QX5.1"
+      }
+    },
+    {
+      "id": "u1_l_alarm",
+      "name": "lamp: unit 1 alarm",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -2.62,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "ALARM",
+        "color": "yellow",
+        "tag": "%QX5.2"
+      }
+    },
+    {
+      "id": "u1_l_shutdown",
+      "name": "lamp: unit 1 shut down (locked out until RESET)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -2.48,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SHUTDOWN",
+        "color": "red",
+        "tag": "%QX5.3"
+      }
+    },
+    {
+      "id": "u1_l_recycle",
+      "name": "lamp: unit 1 anti-surge valve open",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -2.34,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "RECYCLE",
+        "color": "white",
+        "tag": "%QX5.4"
+      }
+    },
+    {
+      "id": "u1_pb_start",
+      "name": "Unit 1 START pushbutton",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -2.9,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "U1 START",
+        "buttonColor": "#1f9d3a",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX6.0",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "u1_pb_stop",
+      "name": "Unit 1 STOP pushbutton (normally closed: FALSE while pressed)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -2.76,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "U1 STOP",
+        "buttonColor": "#cc2222",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": true,
+        "lampSource": "press",
+        "tag": "%IX6.1",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "u2_d_speed",
+      "name": "panel display: unit 2 speed",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -1.9,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U2 SPEED %",
+        "decimals": 0,
+        "tag": "%QW30"
+      }
+    },
+    {
+      "id": "u2_d_asv",
+      "name": "panel display: unit 2 anti-surge valve position",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -1.76,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U2 ASV %",
+        "decimals": 0,
+        "tag": "%QW31"
+      }
+    },
+    {
+      "id": "u2_d_margin",
+      "name": "panel display: unit 2 surge margin",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -1.62,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U2 MARGIN %",
+        "decimals": 0,
+        "tag": "%QW32"
+      }
+    },
+    {
+      "id": "u2_d_step",
+      "name": "panel display: unit 2 start/stop sequence step",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -1.48,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U2 STEP",
+        "decimals": 0,
+        "tag": "%QW33"
+      }
+    },
+    {
+      "id": "u2_d_steptext",
+      "name": "panel display: unit 2 sequence step name (decodes %QW33)",
+      "type": "part",
+      "packageId": "user.step-display",
+      "position": [
+        -1.48,
+        1.556,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "states": "0=STOPPED;1=PRELUBE;2=PURGE;3=PRESSURIZE;4=OPEN_DISCHARGE;5=CRANK;6=IGNITE;7=ACCELERATE;8=WARMUP;9=LOADED_STEP;10=UNLOAD;11=COOLDOWN;12=RUNDOWN;13=POSTLUBE;20=SHUTDOWN",
+        "tag": "%QW33"
+      }
+    },
+    {
+      "id": "u2_d_firstout",
+      "name": "panel display: unit 2 first-out shutdown code",
+      "type": "part",
+      "packageId": "user.digital-display",
+      "position": [
+        -1.2,
+        1.6,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "U2 1ST OUT",
+        "decimals": 0,
+        "tag": "%QW34"
+      }
+    },
+    {
+      "id": "u2_d_firstouttext",
+      "name": "panel display: unit 2 first-out cause name (decodes %QW34)",
+      "type": "part",
+      "packageId": "user.step-display",
+      "position": [
+        -1.2,
+        1.556,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "states": "0=FO_NONE;1=FO_ESD;2=FO_VIB;3=FO_LUBE;4=FO_T5;5=FO_OVERSPEED;6=FO_FLAME;7=FO_SCRUBBER;8=FO_PSH;9=FO_TSH;10=FO_START",
+        "tag": "%QW34"
+      }
+    },
+    {
+      "id": "u2_l_running",
+      "name": "lamp: unit 2 running (in its start/stop sequence)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -1.9,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "RUNNING",
+        "color": "green",
+        "tag": "%QX6.0"
+      }
+    },
+    {
+      "id": "u2_l_loaded",
+      "name": "lamp: unit 2 loaded (on the line)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -1.76,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "LOADED",
+        "color": "blue",
+        "tag": "%QX6.1"
+      }
+    },
+    {
+      "id": "u2_l_alarm",
+      "name": "lamp: unit 2 alarm",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -1.62,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "ALARM",
+        "color": "yellow",
+        "tag": "%QX6.2"
+      }
+    },
+    {
+      "id": "u2_l_shutdown",
+      "name": "lamp: unit 2 shut down (locked out until RESET)",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -1.48,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "SHUTDOWN",
+        "color": "red",
+        "tag": "%QX6.3"
+      }
+    },
+    {
+      "id": "u2_l_recycle",
+      "name": "lamp: unit 2 anti-surge valve open",
+      "type": "part",
+      "packageId": "user.pilot-light",
+      "position": [
+        -1.34,
+        1.45,
+        6.675
+      ],
+      "rotationY": 0,
+      "params": {
+        "text": "RECYCLE",
+        "color": "white",
+        "tag": "%QX6.4"
+      }
+    },
+    {
+      "id": "u2_pb_start",
+      "name": "Unit 2 START pushbutton",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -1.9,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "U2 START",
+        "buttonColor": "#1f9d3a",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX6.2",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "u2_pb_stop",
+      "name": "Unit 2 STOP pushbutton (normally closed: FALSE while pressed)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -1.76,
+        1.3,
+        6.705
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": false,
+        "text": "U2 STOP",
+        "buttonColor": "#cc2222",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": true,
+        "lampSource": "press",
+        "tag": "%IX6.3",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "stack",
+      "name": "Station stack light (green online, amber alarm, red ESD or a unit shut down)",
+      "type": "part",
+      "packageId": "oip.stack-light",
+      "position": [
+        -0.95,
+        1.8,
+        6.6
+      ],
+      "rotationY": 0,
+      "params": {
+        "segments": 3,
+        "value": 0,
+        "tag": "%QW40"
+      }
+    },
+    {
+      "id": "esd2",
+      "name": "ESD-2 emergency shutdown at the yard gate (TRUE while released)",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        13,
+        1.25,
+        5.105
+      ],
+      "rotationY": 0,
+      "params": {
+        "emergencyStop": true,
+        "text": "ESD 2",
+        "buttonColor": "#b3140f",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "%IX4.3",
+        "lampTag": ""
+      }
+    }
+  ],
+  "units": "metric",
+  "plcs": [
+    {
+      "name": "PLC1",
+      "runsOn": "plc",
+      "protocol": "serve",
+      "connect": true
+    }
+  ]
 }
