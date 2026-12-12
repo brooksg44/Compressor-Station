@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compressor station SAMA diagram</title>
+<meta name="claude:search" content="A SAMA (Scientific Apparatus Makers Association) functional logic diagram of a two-unit gas compressor station's control program. It shows the discharge pressure controller with a suction pressure override, the low select with external reset limiting, the split range from station load to unit speed and recycle, and the anti-surge controller block. Drawn as black-on-white engineering sheets with standard SAMA symbols and a symbol key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1318);--ink:light-dark(#121417,#e8ecef);--mute:light-dark(#5b636b,#9aa5ae);--rule:light-dark(#d5d9dd,#2a333b);--acc:light-dark(#d2361f,#ff7a5c);--sheet:light-dark(#fbfbf9,#121a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{border-bottom:2px solid var(--ink)}
+.in{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,4.4vw,50px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 14px}
+h2{font:600 24px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.src{color:var(--mute);font-size:14px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.acc{color:var(--acc)}
+figure{margin:0}
+.scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--sheet);border-radius:4px}
+.scroll svg{display:block;width:100%;min-width:1080px;height:auto;color:var(--ink)}
+figcaption{margin-top:12px;max-width:80ch;color:var(--mute);font-size:15px}
+.wide{max-width:1680px;margin:0 auto}
+section+section{border-top:1px solid var(--rule)}
+svg text{font-family:"IBM Plex Sans Condensed",sans-serif;fill:currentColor}
+svg .b{fill:var(--sheet);stroke:currentColor;stroke-width:1.6}
+svg .w{fill:none;stroke:currentColor;stroke-width:1.5}
+svg .d{stroke-dasharray:6 4}
+svg .w.a{stroke:var(--acc);stroke-width:2}
+svg .ah{fill:var(--acc)}
+svg .dot{fill:currentColor}svg .dot.a{fill:var(--acc)}
+svg .sym{dominant-baseline:central;font-weight:500}
+svg .bt{font-size:13px;font-weight:600}
+svg .bh{font-size:18px;font-weight:600}
+svg .l{font-size:15px}
+svg .n{font-size:14px;fill:var(--mute)}
+svg .sg{font-size:16px;font-weight:600}
+svg .fl{font-size:13px}
+svg .ft{font-size:16px;font-weight:600;fill:var(--mute)}
+svg .fr{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:3 3}
+svg text.acc{fill:var(--acc)}
+.key{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 22px}
+.key li{display:flex;align-items:center;gap:12px;font-size:15px}
+.key svg{width:44px;height:44px;flex:none;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.facts div{padding:12px 16px 4px 0}
+.facts b{display:block;font:600 22px/1.2 "IBM Plex Sans Condensed",sans-serif}
+.facts span{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Compressor station control, as a SAMA diagram</h1>
+<p>PIC-102 holds discharge pressure, but PIC-101 can take the load away whenever suction would fall below its limit: a low select passes whichever asks for less. The selected load, plus a margin, is fed back as <span class="acc">each controller's output ceiling</span>, so the losing controller is never wound up and can take over at once. That load then splits: below the recycle band it opens the recycle valves, above it it raises unit speed.</p>
+<p class="src">Drawn from <code>nautilus/control.fbd</code> (figure 1) and <code>nautilus/lib/antisurge.fbd</code> (figure 2). Setpoint values are the defaults in <code>tags/station.yaml</code>.</p>
+<div class="facts">
+<div><b>850 psig</b><span>DischargeSP, PIC-102</span></div>
+<div><b>500 psig</b><span>SuctionMinSP, PIC-101</span></div>
+<div><b>10 %</b><span>OverrideMargin, reset limit</span></div>
+<div><b>20 %</b><span>CapRecycleBand, split point</span></div>
+<div><b>70–102 %</b><span>MinSpeedSP to MaxSpeedSP</span></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wide">
+<h2>Figure 1. Station load control (control.fbd)</h2>
+<figure>
+<div class="scroll">{{FIG1}}</div>
+<figcaption>Both PIDs drop to tracking (T) when no unit is loaded: PIC-102 to 0 %, PIC-101 to 100 %, out of the way. The red loop is external reset limiting: <code>LoadLimitHi = min(100, StationLoad + OverrideMargin)</code>, read by both PIDs as CV_MAX on the next scan. In the split range, B is CapRecycleBand. Each loaded unit takes LoadSpeed; a starting or stopping unit takes its sequencer speed. CapacityRecycle is each anti-surge controller's floor; the anti-surge valve fails open, so the wire to it carries 100 − Out.</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wide">
+<h2>Figure 2. Anti-surge controller UIC-n (AntiSurge block)</h2>
+<figure>
+<div class="scroll">{{FIG2}}</div>
+<figcaption>Surge margin is how far flow sits above the surge-line flow for the present pressure ratio: head = (Pd/Ps − 1)/0.8 in absolute pressures, Qsl = 168 · √head · Ps/615, margin = (Q/Qsl − 1) · 100. A reverse-acting PI holds margin at ControlMargin (10 %); the PI sees margin clipped to −20…40 % so it keeps integrating. Below RecoveryMargin (0 %) the valve is forced full open and held there 3 s after margin recovers. Out is never below CapacityPos. Pentagons are connectors to the same signal elsewhere on the sheet.</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Symbol key</h2>
+<ul class="key">{{KEY}}</ul>
+</div></section>
+</body>
+</html>
