@@ -6,5 +6,6 @@
         "*.sch": "scheme",
         "*.sls": "scheme",
         "*.sld": "scheme"
-    }
+    },
+    "nautilus.liveValues.enabled": true
 }

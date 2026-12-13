@@ -446,6 +446,8 @@ definePart({
       const u = units[k]
       show['u' + (k + 1) + 'info'] = g(u.N * 100) + ' %  ' + g(u.N * RATED_RPM) + ' rpm  T5 ' + g(u.T5) + ' F'
       show['u' + (k + 1) + 'asv'] = 'ASV ' + g(u.rc * 100) + ' %' + (u.surging ? '  SURGE' : '')
+      show['u' + (k + 1) + 'usv'] = 'USV ' + g(u.usv * 100) + ' %'
+      show['u' + (k + 1) + 'udv'] = 'UDV ' + g(u.udv * 100) + ' %'
     }
     // publish every readout on every tick, as OIP's own Digital Display does: a textFrom label that isn't
     // refreshed in a step is not kept, so publishing only on change made the gauges flash

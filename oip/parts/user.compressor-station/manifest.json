@@ -4488,6 +4488,50 @@
     "collision": "none"
    },
    {
+    "name": "u1usv_pctb",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.9,
+      0.2,
+      0.03
+     ]
+    },
+    "offset": [
+     -4.95,
+     0.56,
+     -1.5627
+    ],
+    "color": [
+     0.12,
+     0.13,
+     0.15
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u1usv_pct",
+    "shape": {
+     "kind": "label",
+     "textFrom": "u1usv",
+     "size": [
+      0.85,
+      0.14
+     ]
+    },
+    "offset": [
+     -4.95,
+     0.56,
+     -1.5427
+    ],
+    "color": [
+     1,
+     0.75,
+     0.2
+    ],
+    "collision": "none"
+   },
+   {
     "name": "u1usv_ld",
     "shape": {
      "kind": "box",
@@ -4853,6 +4897,50 @@
      1,
      1,
      1
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u1udv_pctb",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.9,
+      0.2,
+      0.03
+     ]
+    },
+    "offset": [
+     -3.25,
+     2.94,
+     -2.4127
+    ],
+    "color": [
+     0.12,
+     0.13,
+     0.15
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u1udv_pct",
+    "shape": {
+     "kind": "label",
+     "textFrom": "u1udv",
+     "size": [
+      0.85,
+      0.14
+     ]
+    },
+    "offset": [
+     -3.25,
+     2.94,
+     -2.3927
+    ],
+    "color": [
+     1,
+     0.75,
+     0.2
     ],
     "collision": "none"
    },
@@ -7327,6 +7415,50 @@
     "collision": "none"
    },
    {
+    "name": "u2usv_pctb",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.9,
+      0.2,
+      0.03
+     ]
+    },
+    "offset": [
+     0.55,
+     0.56,
+     -1.5627
+    ],
+    "color": [
+     0.12,
+     0.13,
+     0.15
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u2usv_pct",
+    "shape": {
+     "kind": "label",
+     "textFrom": "u2usv",
+     "size": [
+      0.85,
+      0.14
+     ]
+    },
+    "offset": [
+     0.55,
+     0.56,
+     -1.5427
+    ],
+    "color": [
+     1,
+     0.75,
+     0.2
+    ],
+    "collision": "none"
+   },
+   {
     "name": "u2usv_ld",
     "shape": {
      "kind": "box",
@@ -7692,6 +7824,50 @@
      1,
      1,
      1
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u2udv_pctb",
+    "shape": {
+     "kind": "box",
+     "size": [
+      0.9,
+      0.2,
+      0.03
+     ]
+    },
+    "offset": [
+     2.25,
+     2.94,
+     -2.4127
+    ],
+    "color": [
+     0.12,
+     0.13,
+     0.15
+    ],
+    "collision": "none"
+   },
+   {
+    "name": "u2udv_pct",
+    "shape": {
+     "kind": "label",
+     "textFrom": "u2udv",
+     "size": [
+      0.85,
+      0.14
+     ]
+    },
+    "offset": [
+     2.25,
+     2.94,
+     -2.3927
+    ],
+    "color": [
+     1,
+     0.75,
+     0.2
     ],
     "collision": "none"
    },

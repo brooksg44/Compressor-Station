@@ -135,11 +135,13 @@ def stem(name, s, stroke, out_end, parent, axis):
     return cyl(name, 0.02 * s, h, [sign * c, 0, 0], STEEL, parent=parent, rot=[0, 0, H])
 
 
-def valve(name, x, y, z, r, axis="x", plate_param=None, scale=1.0, stem_dir="y", text=None, plate_at=None):
+def valve(name, x, y, z, r, axis="x", plate_param=None, scale=1.0, stem_dir="y", text=None, plate_at=None,
+          pct_dy=None):
     """a gate valve with a rising stem and actuator on joint <name>, and an open (green) / closed (red) indicator.
     axis: the pipe direction ('x', 'z' or 'y'); stem_dir: 'y' rises, '-x' slides out sideways (for a vertical pipe).
     plate_param names an existing plate param; text makes a new Labels param <name>Lbl. plate_at = (dx, dy) moves
-    the plate off the valve, where the valve body or something in front would hide it."""
+    the plate off the valve, where the valve body or something in front would hide it. pct_dy adds a live
+    '% open' readout (display key <name>, like the ASV's) that far above (+) or below (-) the plate."""
     s = scale
     bw = max(2.2 * r, 0.22) * s
     out = [box(f"{name}_body", [bw if axis != "x" else bw * 1.3, bw, bw if axis != "z" else bw * 1.3], [x, y, z], VALVE,
@@ -166,6 +168,9 @@ def valve(name, x, y, z, r, axis="x", plate_param=None, scale=1.0, stem_dir="y",
                 plate(f"{name}_pl", plate_param, [0.85, 0.13], [px, py, zf + 0.02])]
     elif text:
         out += tag(name, name + "Lbl", text, [px, py, zf])
+    if pct_dy is not None:
+        out += [box(f"{name}_pctb", [0.9, 0.2, 0.03], [px, py + pct_dy, zf], DARK),
+                readout(f"{name}_pct", name, [0.85, 0.14], [px, py + pct_dy, zf + 0.02], color=(1, 0.75, 0.2))]
     joints.append({"name": name, "link": name, "type": "prismatic", "axis": [0, 1, 0] if stem_dir == "y" else [-1, 0, 0],
                    "min": 0, "max": VALVE_STROKE})
     return out
@@ -311,12 +316,14 @@ for k, ux in enumerate(UNIT_X):
         cyl(f"{u}_case", 0.5, 1.4, [ux, 1.1, -0.2], CASE, rot=[H, 0, 0], metalness=0.6),
         lamp(f"{u}_beacon", f"{u}surge", 0.08, [ux, 1.63, -0.55], [1, 0.1, 0.05], [0.25, 0.04, 0.03], rot=[0, 0, 0]))
     add(zpipe(f"{u}_suc", HS_Z, -0.9, ux, HS_Y, UP_R))
-    add(*valve(f"{u}usv", ux, HS_Y, -1.75, UP_R, "z", None, scale=0.8, text=f"USV-{k + 1}", plate_at=(-0.95, 0.0)))
+    add(*valve(f"{u}usv", ux, HS_Y, -1.75, UP_R, "z", None, scale=0.8, text=f"USV-{k + 1}", plate_at=(-0.95, 0.0),
+                pct_dy=-0.24))
     add(leader(f"{u}usv_ld", [ux - 0.1, HS_Y, -1.6], [ux - 0.95 + 0.25, HS_Y, -1.6]))
     add(ypipe(f"{u}_noz", 1.55, HD_Y, ux, 0.0, UP_R), zpipe(f"{u}_dis", 0.0, HD_Z, ux, HD_Y, UP_R),
         box(f"{u}_chk", [0.3, 0.3, 0.35], [ux, HD_Y, -1.9], DARK))
     add(*tag(f"{u}chk", f"{u}chkLbl", "CHECK", [ux + 0.05, HD_Y + 0.32, -1.69]))
-    add(*valve(f"{u}udv", ux, HD_Y, -2.6, UP_R, "z", None, scale=0.8, text=f"UDV-{k + 1}", plate_at=(0.75, 0.4)))
+    add(*valve(f"{u}udv", ux, HD_Y, -2.6, UP_R, "z", None, scale=0.8, text=f"UDV-{k + 1}", plate_at=(0.75, 0.4),
+                pct_dy=0.24))
     add(*markers(f"{u}suc", [ux, HS_Y, HS_Z], [0, 0, 1], 1.4, UP_R, [0, 1, 0]))
     add(*markers(f"{u}dis", [ux, HD_Y, 0.0], [0, 0, -1], 3.4, UP_R, [0, 1, 0]))
     # anti-surge recycle loop and ASV (stem slides along +X with the opening)

@@ -67,4 +67,8 @@ FBD
   U2_SurgeAlarm := asc2.SurgeAlarm
   U2_ASV_CloseDemand := SUB(100.0, asc2.Out)
 END_FBD
+  (* @layout
+    b:c.LoadSpeed.1 767,1512
+    b:w.loadSpan 380,1676
+  *)
 END_PROGRAM
