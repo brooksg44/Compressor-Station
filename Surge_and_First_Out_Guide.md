@@ -1526,7 +1526,10 @@ bumpless transfer).
 
 ### From load to speed and recycle: the split range
 
-The single **StationLoad** signal drives two things:
+**Split range** means one controller output drives two final elements, one after the other, each over its own
+part of the output range. Here the controller output is **StationLoad** (0–100 %), the low select of PIC-102 and
+PIC-101. The two final elements are the **unit speed** and the **anti-surge valves** (ASVs), used as recycle
+valves for capacity:
 
 | StationLoad | Unit speed | ASV (capacity recycle) |
 |---|---|---|
@@ -1542,6 +1545,180 @@ Speed is the efficient way to cut throughput. Recycle wastes fuel, so it's only 
 to give. (This is "layer 2" in Part 1.)
 
 Every loaded unit runs at the same `LoadSpeed`, as described in Part 3.
+
+#### The turndown problem
+
+A centrifugal compressor's throughput is set mainly by its **speed**. Slow it down and it moves less gas, using
+less fuel. But a gas turbine and its compressor have a **minimum loaded speed** (`MinSpeedSP` = 70 %). Below it
+the turbine runs inefficiently and hot, and the compressor can't make enough head to push gas into a discharge
+header at 850 psig.
+
+So speed only covers part of the range. At 70 % speed the unit still pushes out a sizable flow. On a light day,
+when downstream demand is lower than that, speed has no move left, and the gas still has to go somewhere.
+Without another handle:
+
+1. the units keep pushing more gas into the discharge header than the pipeline takes away
+2. discharge pressure climbs past the 850 psig setpoint
+3. PIC-102 drives StationLoad to 0 %, but 0 % still means 70 % speed
+4. pressure keeps climbing through PAH-102 (925 psig) to the PSH-102 trip at 950 psig
+
+Recipe C in Part 1 shows exactly this. With capacity recycle turned off, a 15 % demand trips the unit on `FO_PSH`.
+
+The second handle is **recycle**. Opening the ASV sends some of the compressor's discharge gas back to its own
+suction. The compressor still moves its minimum-speed flow, but part of it goes round the loop, so less reaches
+the discharge header and the pipeline. The station's **net** throughput can now go all the way down to zero.
+
+#### Why the UIC alone isn't enough
+
+The anti-surge controller (UIC) already opens the same valve, so why does the station need capacity recycle too?
+Because the two controllers answer different questions:
+
+| | UIC (anti-surge) | Capacity recycle (split range) |
+|---|---|---|
+| Protects | The **compressor** from surge | The **pipeline** from overpressure |
+| Measures | Surge margin (flow and pressure ratio) | Discharge pressure, through PIC-102 |
+| Opens the ASV when | Margin falls toward the 10 % control line | StationLoad falls below 20 % |
+| Cares about discharge pressure | No | Yes, that's its whole job |
+
+At minimum speed with low demand, the compressor can still be **comfortably away from surge**: plenty of flow
+through it, with a margin well above 10 %. The UIC sees nothing wrong and keeps the valve shut. Meanwhile
+discharge pressure is rising, because that flow has nowhere to go. Only the pressure loop knows that, so the
+pressure loop needs a way to open the valve. The split range gives it one.
+
+In practice the two often end up working together. Once capacity recycle has cut net flow far enough, the
+compressor's own flow falls too, the margin drops toward 10 %, and the UIC adds whatever more opening surge
+protection needs.
+
+#### The arithmetic
+
+From `nautilus/control.fbd`, network `Split range: station load to unit speed and capacity recycle`. With
+B = `CapRecycleBand`:
+
+```
+speed leg      speedFrac       = LIMIT(0, (StationLoad − B) / (100 − B), 1)
+               LoadSpeed       = MinSpeedSP + speedFrac × (MaxSpeedSP − MinSpeedSP)
+
+recycle leg    recycleFrac     = LIMIT(0, (B − StationLoad) / B, 1)
+               CapacityRecycle = recycleFrac × 100
+```
+
+Each leg turns its share of the load range into a fraction from 0 to 1 and scales that onto its final element:
+
+- **Speed leg.** It uses the band from B to 100 %, which is 80 % of load with the defaults. Those 80 points map
+  onto the 32 points of speed between 70 % and 102 %, so **every 1 % of load is 0.4 % of speed**.
+- **Recycle leg.** It uses the band from B down to 0, 20 % of load, and runs **backwards**: less load means more
+  recycle. Those 20 points map onto the full 0–100 % of valve opening, so **every 1 % of load is 5 % of ASV
+  opening**.
+
+Two worked points with the defaults (B = 20, speed 70–102 %):
+
+| StationLoad | Speed leg | Recycle leg | Result |
+|---|---|---|---|
+| 12 % | (12 − 20) / 80 = −0.1, clamped to 0 | (20 − 12) / 20 = 0.4 | 70 % speed, ASVs 40 % open |
+| 45 % | (45 − 20) / 80 = 0.3125 | (20 − 45) / 20 = −1.25, clamped to 0 | 70 + 0.3125 × 32 = 80 % speed, ASVs closed |
+
+The `LIMIT` on each leg does two jobs. It keeps the leg at its resting end while the other leg is working (speed
+stays at minimum below the band, and recycle stays shut above it). It also stops an out-of-range load from
+pushing speed past maximum or the valve past fully open.
+
+#### No gap and no overlap
+
+At exactly StationLoad = B, both legs sit at their resting ends: recycle just shut, speed just at minimum. That
+is a deliberate choice. The two alternatives both cause trouble:
+
+- **A gap (dead band)** between the legs, for example recycle shut at 15 % but speed only rising from 25 %: a
+  stretch of controller output where nothing moves. PIC-102 has to integrate across it before anything happens,
+  so pressure drifts and the loop goes sluggish or cycles around the gap.
+- **An overlap**, for example recycle still open while speed is already rising: the station burns fuel to
+  compress gas faster while recycling part of it. That costs money for no benefit.
+
+With the legs meeting at one point, there's exactly one final element moving at any load.
+
+#### Where the two outputs go
+
+**`LoadSpeed`** goes to each unit's speed reference, but only while that unit is loaded. A unit that is starting
+or stopping follows its sequencer's idle speed instead:
+
+```
+U1_SpeedRef := SEL(U1_Loaded, U1_SeqSpeed, LoadSpeed);
+```
+
+So two loaded units always run at the same speed and share the load evenly (Part 3).
+
+**`CapacityRecycle`** goes to each anti-surge block as its `CapacityPos` input. Inside `lib/antisurge.fbd` the
+valve opens to the **largest** of everything that wants it open:
+
+```
+Out := MAX(MAX(uic.CV, CLOSED), CapacityPos);
+```
+
+Capacity recycle can open the valve further but never close it below what surge protection asks for. The UIC,
+the 3 s recovery step and the Force (valve full open while the unit isn't loaded) all still win when they ask for
+more. The output then goes to the valve as a close demand, `100 − Out`, so the valve still fails open.
+
+Both ASVs receive the same `CapacityRecycle`, just as both turbines receive the same `LoadSpeed`.
+
+#### One tuning across two different legs
+
+PIC-102 has one set of gains (`PIC_Kp` 0.8 % per psi, `PIC_Ki` 0.03 repeats/s) for the whole 0–100 % range, but the
+two legs don't move the plant the same way. On the speed leg, 1 % of load is 0.4 % of speed. On the recycle leg,
+1 % of load is 5 % of valve travel, a much steeper slope, onto a completely different final element. The
+discharge pressure therefore responds differently to the same controller move above and below the band.
+
+The tuning is a compromise that has to be stable on both legs. This is common with split range control. Real
+stations sometimes handle it with gain scheduling, giving the controller different gains depending on which leg
+is active. This project keeps one set of gains for simplicity.
+
+#### How it plays out over a day
+
+**Station start.** Before the station is online, PIC-102 tracks 0 %, so the split range asks for minimum speed and
+full capacity recycle. The acceptance test `offline, the split range asks for minimum speed and full capacity
+recycle` checks this. While the unit is still in its start sequence, Force holds the ASV fully open anyway. When
+the unit reaches `LOADED_STEP`, PIC-102 starts raising StationLoad from 0. The first 20 % of its travel closes the
+ASV, and only then does the unit speed up. That's why the README describes the ASV closing from 100 % when the
+station goes online.
+
+**Demand falling.** Discharge pressure rises above 850 psig. PIC-102 is reverse acting, so it lowers StationLoad.
+Above 20 %, the units slow down. At 20 % they reach minimum speed. Below 20 %, the ASVs start to open, and net
+throughput keeps falling with the speed unchanged.
+
+**Demand rising again.** The same path in reverse: first the ASVs close, then the units speed up.
+
+**Suction override.** PIC-101 can take StationLoad below 20 % when suction is too low. Capacity recycle then opens
+the ASVs, which cuts the station's net draw on the suction header and helps suction recover. The acceptance test
+for the override checks that PIC-101 cuts the load below 20 %.
+
+**Lag stop.** The lag-stop rule in Part 3 (both units at 25 % load or less for 30 s) sits just above the band. Two
+units idling near minimum speed and about to start recycling is the signal that one compressor can carry the
+station alone.
+
+#### Changing `CapRecycleBand`
+
+`CapRecycleBand` is a live setpoint and can be set anywhere from 0 to 100 %:
+
+- **0 %**: no capacity recycle. The whole load range is speed, and below minimum speed only the UIC opens the
+  valves. Part 1 uses this to remove layer 2 for the surge recipes. The acceptance test `with CapRecycleBand at 0
+  the split range is all speed, and divides by nothing` checks that this gives `CapacityRecycle` = 0 and
+  `LoadSpeed` = 70 with no division by zero.
+- **Larger values, for example 30 %**: more of the controller's range goes to recycle. That gives finer control at
+  low flow, but the speed leg gets steeper (1 % of load is 0.46 % of speed instead of 0.4 %).
+- **100 %**: all recycle. The units stay at minimum speed, which is a test case rather than a way to run.
+
+The spans are guarded with `MAX(…, 0.1)` (`loadSpan = MAX(100 − B, 0.1)` and `bandSpan = MAX(B, 0.1)`), so neither
+end of that range divides by zero.
+
+#### Trying the split range in the simulator
+
+1. Station ONLINE, one unit loaded. On the Nautilus dashboard, watch `StationLoad`, `LoadSpeed` and
+   `CapacityRecycle`.
+2. Station part: **Downstream demand** = `Fixed`, **Fixed demand (%)** = `50`. StationLoad settles above 20 %,
+   `LoadSpeed` is above 70 % and `CapacityRecycle` is 0.
+3. Lower the fixed demand to `15`. StationLoad falls through 20 %. `LoadSpeed` stops at 70 %, then
+   `CapacityRecycle` starts to rise. The **RECYCLE** lamp lights once the ASV is more than 5 % open, and U1 ASV %
+   rises on the panel.
+4. Compare `U1_ASV_Open` with `CapacityRecycle`. When they're equal, capacity recycle is setting the valve. When
+   `U1_ASV_Open` is larger, the UIC is asking for more to protect the margin.
+5. Raise the demand back to `50`. The ASV closes first, then speed rises.
 
 ### PIC-101: the suction override
 
