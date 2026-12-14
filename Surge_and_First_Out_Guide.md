@@ -565,6 +565,16 @@ surge flow  Qsl = 168 × √hn × Ps/615           (MMSCFD)
 margin      M   = (Q / Qsl − 1) × 100 %        0 % = on the surge line
 ```
 
+**What MMSCFD means.** Every gas flow in this project is in **MMSCFD**: million standard cubic feet per
+day. **MM** is a million (Roman M = 1,000, so MM is a thousand thousands). Don't confuse it with MSCFD, which
+is *thousand* standard cubic feet per day. **Standard** means the volume the gas would take up at the reference
+conditions of 60 °F and 14.73 psia, not the volume it actually takes up in the pipe. Gas compresses, so a
+cubic foot of pipe at 800 psig holds about 55 standard cubic feet. Measuring at standard conditions turns
+the flow into an amount of gas, like a mass flow: 100 MMSCFD into the station is 100 MMSCFD out of it,
+whatever the pressures are. For scale, 1 MMSCFD is about 28,300 standard m³/day (about 1,180 m³/h), about
+1,000 MMBtu/day of energy, and about 21 metric tons/day of pipeline gas. A unit here passes up to
+400 MMSCFD.
+
 The PI controller is **reverse-acting**: a margin below 10 % opens the valve more, and a margin above 10 %
 closes it. The next section goes through this math step by step.
 
@@ -628,7 +638,7 @@ That's why the block needs no speed input: the surge line, written as flow again
 every speed. On a real machine `KSL` comes from the vendor's map, plotted from a surge test.
 
 `PREF` = 615 psia (about 600 psig) is the suction pressure the map was drawn at. The flow element measures
-standard flow (MMSCFD). At a fixed temperature, a cubic foot of gas holds more standard cubic feet the
+standard flow (MMSCFD, defined above). At a fixed temperature, a cubic foot of gas holds more standard cubic feet the
 higher its pressure. The wheel surges at a fixed **actual** volume flow, so the surge line in standard flow
 moves up and down with `psAbs / PREF`. At 600 psig suction this term is 1.0. At 400 psig it's 0.67, and
 the surge line drops by a third.
