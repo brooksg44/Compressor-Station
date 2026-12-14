@@ -70,12 +70,15 @@ END_FBD
   (* @layout
     b:c.LoadSpeed 895,1519
     b:c.LoadSpeed.1 797,1709
+    b:c.U1_ASV_CloseDemand 499,2495
+    b:c.U2_ASV_CloseDemand 513,3083
     b:w.aboveBand 223,1670
     b:w.loadSpan 381,1704
     b:w.speedFrac 696,1611
     b:w.speedFrac.1 517,1582
     b:w.speedSpan 226,1593
     k:1 234,1748
+    k:16 392,3073
     k:2 605,1580
     k:3 605,1670
   *)

@@ -86,4 +86,10 @@ FBD
             CV_MAN := valveManual, CV_MIN := UNDER_SHUT, CV_MAX := FULL_OPEN, DIRECT := FALSE, DT := DT)
   Out := MAX(MAX(uic.CV, CLOSED), CapacityPos)
 END_FBD
+  (* @layout
+    b:w.ratio 422,60
+    b:w.slFlow 1113,103
+    b:w.slFlow.1 988,153
+    b:w.surgeFlow 1205,173
+  *)
 END_FUNCTION_BLOCK
