@@ -68,7 +68,15 @@ FBD
   U2_ASV_CloseDemand := SUB(100.0, asc2.Out)
 END_FBD
   (* @layout
-    b:c.LoadSpeed.1 767,1512
-    b:w.loadSpan 380,1676
+    b:c.LoadSpeed 895,1519
+    b:c.LoadSpeed.1 797,1709
+    b:w.aboveBand 223,1670
+    b:w.loadSpan 381,1704
+    b:w.speedFrac 696,1611
+    b:w.speedFrac.1 517,1582
+    b:w.speedSpan 226,1593
+    k:1 234,1748
+    k:2 605,1580
+    k:3 605,1670
   *)
 END_PROGRAM

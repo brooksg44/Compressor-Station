@@ -161,7 +161,7 @@ declared.
 | `%IX2.3` | program reads | BOOL | Compressor Station 410 (two gas-turbine centrifugal units) (`user.compressor-station`) | `u1UdvClosed` |
 | `%IX2.4` | program reads | BOOL | Compressor Station 410 (two gas-turbine centrifugal units) (`user.compressor-station`) | `u1VentClosed` |
 
-_(+89 more tags not listed. Read the scene file for the full set.)_
+_(+90 more tags not listed. Read the scene file for the full set.)_
 
 A tag the **program writes** is an output of your ST program: assign it. That is how you command a
 device. A tag the **program reads** is produced by the part (a sensor, a counter, a running flag): read
@@ -210,12 +210,12 @@ size (a chain transfer sets its own lane count and length), so read the paramete
 
 ## What is in the scene now
 
-62 parts:
+63 parts:
 
 | Package / type | Count |
 |---|---|
+| `user.pilot-light` | 19 |
 | `user.digital-display` | 18 |
-| `user.pilot-light` | 18 |
 | `oip.push-button` | 11 |
 | `user.step-display` | 5 |
 | `oip.shape` | 4 |
