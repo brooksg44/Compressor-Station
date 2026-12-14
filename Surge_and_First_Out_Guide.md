@@ -566,7 +566,175 @@ margin      M   = (Q / Qsl − 1) × 100 %        0 % = on the surge line
 ```
 
 The PI controller is **reverse-acting**: a margin below 10 % opens the valve more, and a margin above 10 %
-closes it.
+closes it. The next section goes through this math step by step.
+
+#### The math in `antisurge.fbd`, step by step
+
+The block runs four networks every control scan (`ControlDtS` = 0.1 s). Each step is below, with the reason
+for every constant in it.
+
+**Step 1: absolute pressures.** The transmitters read gauge pressure (psig). Gas laws and pressure ratios
+only work in absolute pressure, so the block adds `ATM` = 14.7 psi first:
+
+```
+psAbs = Ps + 14.7          pdAbs = Pd + 14.7          ratio = pdAbs / MAX(psAbs, 1)
+```
+
+The `MAX(psAbs, ONE)` guards against a divide by zero. It only matters for a dead transmitter or a
+pipe at full vacuum, which can't happen here.
+
+**Step 2: normalized head.** The head is the energy the compressor puts into each pound of gas. It
+rises with the pressure ratio. The block uses the ratio as a stand-in for head and scales it so that
+1.0 means "the most head this machine can make at 100 % speed":
+
+```
+hn = (ratio − 1) / RMAX_1          RMAX_1 = 0.8
+```
+
+`RMAX_1` is the map's **shut-off pressure ratio less one**. With the outlet blocked (no flow) at 100 % speed,
+this compressor reaches Pd/Ps = 1.8. So a ratio of 1.0 (no rise) gives hn = 0, and a ratio of 1.8 gives
+hn = 1. Real anti-surge controllers use polytropic head, `(ratio^((k−1)/k) − 1)`. Over this machine's range
+the plain ratio is close enough, and it's what the simulator's map uses too.
+
+`MAX(head, MIN_HEAD)` with `MIN_HEAD` = 0.001 keeps the square root in step 3 from seeing a negative
+number. When the unit is stopped or just starting, Pd can be at or below Ps, and the ratio minus one goes
+negative.
+
+**Step 3: surge-line flow.** On a compressor map, the surge line is close to a parabola: the head at
+surge goes up with the square of the flow. So the flow at surge goes up with the **square root** of head:
+
+```
+slFlow    = KSL × √hn          KSL = 168 MMSCFD
+surgeFlow = slFlow × psAbs / PREF          PREF = 615 psia
+```
+
+`KSL` is not a tuning guess. It comes from the simulator's compressor map in `behavior.js`:
+
+```
+flow  Q = N × QCH × √(1 − hn/N²) × Ps/PREF        QCH = 400 MMSCFD (100 % speed, no head)
+surge when hn > SURGE_HN × N²                      SURGE_HN = 0.85
+```
+
+N is the speed (1.0 = 100 %). Substitute the surge condition N² = hn / 0.85 into the flow equation, and the
+speed drops out:
+
+```
+Qsl = 400 × √(hn/0.85) × √(1 − 0.85) × Ps/PREF
+    = 400 × √(0.15/0.85) × √hn × Ps/PREF
+    = 168.0 × √hn × Ps/PREF
+```
+
+That's why the block needs no speed input: the surge line, written as flow against head, is the same at
+every speed. On a real machine `KSL` comes from the vendor's map, plotted from a surge test.
+
+`PREF` = 615 psia (about 600 psig) is the suction pressure the map was drawn at. The flow element measures
+standard flow (MMSCFD). At a fixed temperature, a cubic foot of gas holds more standard cubic feet the
+higher its pressure. The wheel surges at a fixed **actual** volume flow, so the surge line in standard flow
+moves up and down with `psAbs / PREF`. At 600 psig suction this term is 1.0. At 400 psig it's 0.67, and
+the surge line drops by a third.
+
+**Step 4: margin.**
+
+```
+Margin = LIMIT(−50, (Flow / MAX(surgeFlow, 1) − 1) × 100, 200)
+```
+
+The margin is how far the measured flow is above the surge-line flow, in percent of it. 0 % is on the
+surge line, 10 % means 10 % more flow than surge needs, and a negative margin means the machine is in
+surge. `MIN_FLOW` = 1.0 guards the divide when the surge flow is near zero (a stopped unit). The clamp
+`MARGIN_LO` / `MARGIN_HI` = −50 / +200 % keeps the panel display readable. A stopped unit with no head
+otherwise calculates margins in the thousands.
+
+**A worked example.** Unit 1 at Ps = 600 psig, Pd = 850 psig, Flow = 150 MMSCFD:
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| psAbs, pdAbs | 600 + 14.7, 850 + 14.7 | 614.7, 864.7 psia |
+| ratio | 864.7 / 614.7 | 1.407 |
+| hn | (1.407 − 1) / 0.8 | 0.508 |
+| slFlow | 168 × √0.508 = 168 × 0.713 | 119.8 MMSCFD |
+| surgeFlow | 119.8 × 614.7 / 615 | 119.7 MMSCFD |
+| Margin | (150 / 119.7 − 1) × 100 | **+25.3 %** |
+
+The control line (10 %) is at 1.10 × 119.7 = 131.7 MMSCFD. If the flow through the compressor falls below
+that, the UIC starts opening the ASV.
+
+The same map shows why low speed is where surge happens. At minimum speed (N = 0.7) the compressor reaches
+the surge line at hn = 0.85 × 0.7² = 0.42, a ratio of 1.33, or about 805 psig discharge from 600 psig
+suction. The surge flow at that point is only 168 × √0.42 ≈ 108 MMSCFD. But the station is at minimum
+speed because the pipeline wants little gas, so the flow keeps falling toward that line.
+
+**Step 5: surge recovery.**
+
+```
+belowRecovery = NOT Force AND Margin < RecoveryMargin      (RecoveryMargin = 0 %)
+recover       = TOF(belowRecovery, 3 s)
+SurgeAlarm    = NOT Force AND Margin < 0
+```
+
+`TOF` is an off-delay timer. Its output turns on the moment its input does, and turns off 3 s **after** the
+input goes false. So the valve is held fully open for the whole time the margin is below the recovery line,
+**plus** 3 s after it comes back above. That 3 s lets the flow settle before the PI takes over again, so
+the machine doesn't drop straight back into surge. Both signals ignore `Force`: when the sequence is already
+holding the valve open, a low margin during start-up isn't a surge event.
+
+**Step 6: the PI controller (UIC).**
+
+```
+PV  = LIMIT(−20, Margin, 40)           SP = ControlMargin = 10 %
+PID   KP = ASC_Kp = 2.0 (% valve per % margin)   KI = ASC_Ki = 0.4 repeats/s
+      DIRECT = FALSE (reverse acting)    CV_MIN = −5 %    CV_MAX = 100 %
+```
+
+- **Reverse acting** means the output goes up when the PV goes down. If the margin falls below 10 %, the
+  valve opens.
+- **Gain.** With `KP` = 2, a margin 1 % low opens the valve 2 % at once. The integral then keeps adding
+  0.4 × that every second until the margin is back at 10 %.
+- **The PV band, `PV_LO` / `PV_HI` = −20 / +40 %.** The PID builtin integrates only when a step keeps
+  its output inside `CV_MIN`..`CV_MAX`. Running at full load, the margin can sit at 100–200 %. The error is
+  then so large that the proportional term alone pins the output at its minimum, and the integral freezes
+  wherever it was. Clipping the PV to 40 % caps the proportional term at 2 × (40 − 10) = 60 %, so the
+  integral can still wind down and the valve fully shuts. Below −20 % the valve is already being stepped
+  open by recovery, so no larger error is needed.
+- **`UNDER_SHUT` = −5 %.** The PI can go a little below 0 %. A controller that settles exactly at 0 %
+  can't tell "shut" from "about to open", and noise would crack the valve. With 5 % of room below shut, the
+  integral rests clearly closed. The final `MAX(uic.CV, CLOSED)` makes sure the valve never gets less than
+  0 %.
+- **Bumpless transfer.** When the PI isn't in AUTO (`Enable` false, or `forced` true), it tracks `CV_MAN`.
+  That's `ManualPos` in MANUAL, or 100 % while forced. When it returns to AUTO, its output starts from where
+  the valve already is. After a recovery step or a start-up, the valve **ramps** shut under the PI instead
+  of slamming shut.
+
+**Step 7: the output.**
+
+```
+Out = MAX(MAX(uic.CV, 0), CapacityPos)
+```
+
+The valve goes to the larger of the anti-surge demand and the station's capacity recycle from the split
+range in `control.fbd` (see Part 4). Taking the larger one means neither function can close the valve
+against the other. `control.fbd` then sends the valve `100 − Out` as a close demand, so a dead signal fails
+the valve open (next section).
+
+**Constants at a glance:**
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `ATM` | 14.7 psi | gauge to absolute |
+| `RMAX_1` | 0.8 | shut-off pressure ratio (1.8) less one: scales head so 1.0 = full head at 100 % speed |
+| `KSL` | 168 MMSCFD | surge-line coefficient, = 400 × √(0.15/0.85) from the simulator's map |
+| `PREF` | 615 psia | suction pressure the map is drawn at; corrects standard flow for gas density |
+| `MIN_HEAD` | 0.001 | keeps √hn real when Pd ≤ Ps |
+| `MIN_FLOW` | 1.0 MMSCFD | divide guard on the surge flow |
+| `MARGIN_LO` / `MARGIN_HI` | −50 / +200 % | display clamp on the margin |
+| `SURGE_LINE` | 0 % | `SurgeAlarm` threshold |
+| `PV_LO` / `PV_HI` | −20 / +40 % | band of margin the PI sees, so the integral never freezes |
+| `UNDER_SHUT` | −5 % | PI output floor, a little below shut |
+| `FULL_OPEN` / `CLOSED` | 100 / 0 % | valve limits |
+| T#3S (in the `TOF`) | 3 s | recovery hold after the margin comes back |
+
+The tunable values are tags in `nautilus/tags/station.yaml`, not constants: `ASC_Kp`, `ASC_Ki`,
+`ASC_ControlMargin` and `ASC_RecoveryMargin`. Both units share them.
 
 #### It fails open
 
